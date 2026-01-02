@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Us - FollowJetMart</title>
+    <!-- Make sure this path to your stylesheet is correct -->
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Base styles to match your theme */
+        body {
+            background: linear-gradient(135deg, #f9fafb 0%, #ede9fe 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .page-wrapper1 {
+            flex-grow: 1; /* Ensures footer stays at the bottom */
+            padding-top: 50px;
+            padding-bottom: 50px;
+        }
+
+        /* Header for the contact section */
+        .contact-header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .contact-header h2 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 10px;
+        }
+
+        .contact-header p {
+            font-size: 1.1rem;
+            color: var(--text-sub);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Grid for the contact cards */
+        .contact-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* Individual contact card styling */
+        .contact-card {
+            background: white;
+            border-radius: 16px;
+            padding: 40px 30px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            border-top: 4px solid var(--primary);
+        }
+
+        .contact-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+        }
+        
+        .contact-icon {
+            margin-bottom: 20px;
+            color: var(--primary);
+        }
+
+        .contact-icon svg {
+            width: 48px;
+            height: 48px;
+        }
+
+        .contact-card h3 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 15px;
+        }
+
+        .contact-detail {
+            font-size: 1.1rem;
+            color: var(--text-sub);
+            font-weight: 500;
+            margin-bottom: 25px;
+            line-height: 1.6;
+            word-break: break-all; /* Ensures long text doesn't overflow */
+        }
+        
+        /* Re-using the action button style from your admin panel */
+        .action-btn {
+            display: inline-block;
+            padding: 12px 25px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.95rem;
+            text-decoration: none;
+            transition: all 0.2s;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            background: linear-gradient(135deg, var(--primary) 0%, #7c3aed 100%);
+            color: white;
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+        }
+
+
+/* ======================= HEADER STYLES ======================= */
+
+/* Root variables for consistent colors (ensure this is at the top of your CSS) */
+:root {
+    --primary: #5f259f;
+    --surface: #ffffff;
+    --bg: #F5F7FA;
+    --text-main: #111827;
+    --text-sub: #6B7280;
+    --border: #E5E7EB;
+    --badge: #F43F5E;
+}
+
+/* Main Header Container */
+header {
+    background: var(--surface);
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* Brand Logo */
+.brand {
+    font-weight: 800;
+    font-size: 1.25rem;
+    letter-spacing: -0.5px;
+    text-decoration: none; /* In case you wrap it in an <a> tag */
+    color: var(--text-main);
+}
+.brand span {
+    color: var(--primary);
+}
+
+/* "System Online" Pill */
+.status-pill {
+    background: #ECFDF5;
+    color: #10B981;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid #D1FAE5;
+}
+.dot {
+    width: 6px;
+    height: 6px;
+    background: #10B981;
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+}
+@keyframes pulse {
+    0% { opacity: 1; }
+    50% { opacity: 0.5; }
+    100% { opacity: 1; }
+}
+
+/* Hover effects for auth elements */
+#header-balance:hover {
+    transform: scale(1.05);
+}
+#wallet-btn:hover, #signin-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(95, 37, 159, 0.4);
+}
+
+/* --- Mobile Navigation Styles --- */
+.menu-toggle {
+    display: none; /* Hidden on desktop */
+    flex-direction: column;
+    justify-content: space-around;
+    width: 28px;
+    height: 24px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    z-index: 101;
+}
+
+.menu-toggle span {
+    width: 100%;
+    height: 3px;
+    background-color: var(--primary);
+    border-radius: 2px;
+    transition: all 0.3s ease;
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+/* Responsive styles for mobile */
+@media (max-width: 768px) {
+    .nav-links {
+        display: none; /* Hidden by default on mobile */
+        position: absolute;
+        top: 70px; /* Position below the header */
+        right: 20px;
+        background-color: var(--surface);
+        width: 220px;
+        box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+        border-radius: 8px;
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 10px;
+        gap: 0;
+    }
+
+    .nav-links.active {
+        display: flex; /* Show when active */
+    }
+
+    .nav-links > * {
+        width: 100%;
+        padding: 12px 15px;
+        margin: 5px 0;
+        box-sizing: border-box; /* Important for correct padding */
+    }
+
+    /* Make buttons full-width inside the mobile menu */
+    .nav-links #signin-btn, .nav-links #wallet-btn {
+        text-align: center;
+        justify-content: center;
+    }
+    
+    /* Hide the "System Online" pill in the mobile dropdown to save space */
+    .nav-links .status-pill {
+        display: none;
+    }
+
+    .menu-toggle {
+        display: flex; /* Show the hamburger button on mobile */
+    }
+}
+
+        
+
+    </style>
+</head>
+<body>
+
+    <!-- ======================= HEADER START ======================= -->
+<header>
+    <a href="/" class="brand">FollowJet<span>Mart</span></a>
+    
+    <!-- Hamburger Menu Button for Mobile -->
+    <button class="menu-toggle" id="menu-toggle">
+        <span></span>
+        <span></span>
+        <span></span>
+    </button>
+
+    <!-- Navigation Links Wrapper -->
+    <div class="nav-links">
+        <!-- Balance display (shown when logged in) -->
+        <div id="header-balance" style="display: none; background: linear-gradient(135deg, #10b981, #059669); color: white; padding: 8px 16px; border-radius: 8px; font-weight: 600; box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3); font-size: 0.85rem; transition: all 0.2s ease;">
+            💰 <span id="header-balance-amount">$0.00</span>
+        </div>
+        
+        <!-- Wallet button (shown when logged in) -->
+        <a href="/wallet" id="wallet-btn" style="display: none; background: var(--primary); color: white; padding: 8px 16px; border-radius: 8px; font-weight: 600; text-decoration: none; position: relative; font-size: 0.85rem; transition: all 0.2s;">
+            👛 Wallet
+            <span id="wallet-notification-badge" style="display: none; position: absolute; top: -5px; right: -5px; background: #F43F5E; color: white; border-radius: 50%; width: 18px; height: 18px; font-size: 0.7rem; display: flex; align-items: center; justify-content: center; font-weight: 700;">0</span>
+        </a>
+        
+        <!-- Sign in / Sign out button -->
+        <button id="signin-btn" style="background: var(--primary); color: white; padding: 8px 16px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.2s; font-size: 0.85rem;">🔑 Sign In</button>
+        
+        <!-- System Status Pill -->
+        <div class="status-pill">
+            <div class="dot"></div>System Online
+        </div>
+    </div>
+</header>
+<!-- ======================= HEADER END ======================= -->
+
+
+    <!-- ======================= MAIN CONTENT START ======================= -->
+    <main class="page-wrapper1">
+        <div class="container">
+            <div class="contact-header">
+                <h2>Get In Touch</h2>
+                <p>We're here to help. Reach out to us through the following channels for any questions or support needs.</p>
+            </div>
+
+            <div class="contact-grid">
+                <!-- Email Contact Card -->
+                <div class="contact-card">
+                    <div class="contact-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+                    </div>
+                    <h3>Email Support</h3>
+                    <p class="contact-detail">followjetmart@gmail.com</p>
+                    <a href="mailto:followjetmart@gmail.com" class="action-btn">Send Email</a>
+                </div>
+
+                <!-- Phone Contact Card -->
+                <div class="contact-card">
+                    <div class="contact-icon">
+                         <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.02.74-.25 1.02l-2.2 2.2z"/></svg>
+                    </div>
+                    <h3>Phone Support</h3>
+                    <p class="contact-detail">
+                        +91 94763 32654<br>
+                        +91 89428 51420
+                    </p>
+                    <a href="tel:+919476332654" class="action-btn">Call Now</a>
+                </div>
+            </div>
+        </div>
+    </main>
+    <!-- ======================= MAIN CONTENT END ======================= -->
+
+
+    <!-- ======================= FOOTER START ======================= -->
+<footer class="site-footer">
+    <div class="container">
+        <div class="footer-content">
+            <!-- Column 1: Brand and About -->
+            <div class="footer-column about">
+                <a href="/" class="brand">FollowJet<span>Mart</span></a>
+                <p class="about-text">
+                    Your one-stop solution for boosting social media presence safely and effectively.
+                </p>
+                <div class="social-links">
+                    <!-- Replace '#' with your actual social media links -->
+                    <a href="https://www.instagram.com/followjetmart1" aria-label="Instagram">IG</a>
+                </div>
+            </div>
+
+            <!-- Column 2: Quick Links -->
+            <div class="footer-column links">
+                <h3>Quick Links</h3>
+                <ul>
+                    <li><a href="/">Home</a></li>
+                    <li><a href="/wallet">Wallet</a></li>
+                </ul>
+            </div>
+
+            <!-- Column 3: Support -->
+            <div class="footer-column links">
+                <h3>Support</h3>
+                <ul>
+                    <li><a href="/contact">Contact Us</a></li>
+                    <li><a href="/faq">FAQ</a></li>
+                    <li><a href="/terms-of-service">Terms of Service</a></li>
+                    <li><a href="/privacy-policy">Privacy Policy</a></li>
+                </ul>
+            </div>
+
+            <!-- Column 4: Contact -->
+            <div class="footer-column contact">
+                <h3>Get in Touch</h3>
+                <p>Have questions? We're here to help!</p>
+                <a href="mailto:followjetmart@gmail.com" class="contact-email">followjetmart@gmail.com</a>
+                
+
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <div class="footer-links">
+                <a href="/terms-of-service">Terms of Service</a>
+                <a href="/privacy-policy">Privacy Policy</a>
+                <a href="/contact">Contact Us</a>
+                <a href="/faq">FAQ</a>
+            </div>
+            <p>&copy; 2025 FollowJetMart. All Rights Reserved.</p>
+        </div>
+    </div>
+</footer>
+<!-- ======================= FOOTER END ======================= -->
+    <script>
+        // Simple script for mobile menu toggle
+        document.addEventListener('DOMContentLoaded', () => {
+            const menuToggle = document.getElementById('menu-toggle');
+            const navLinks = document.querySelector('.navbar .nav-links');
+            if(menuToggle && navLinks) {
+                menuToggle.addEventListener('click', function() {
+                    navLinks.classList.toggle('active');
+                });
+            }
+        });
+
+
+// Wait for Firebase to be ready
+        document.addEventListener('DOMContentLoaded', () => {
+            if (typeof FJM !== 'undefined' && FJM.onAuthStateChanged) {
+                initAuth();
+            } else {
+                document.addEventListener('firebaseReady', initAuth);
+            }
+
+            // NEW: Mobile menu toggle logic
+            const menuToggle = document.getElementById('menu-toggle');
+            const navLinks = document.querySelector('.nav-links');
+            if(menuToggle && navLinks) {
+                menuToggle.addEventListener('click', function() {
+                    navLinks.classList.toggle('active');
+                });
+            }
+        });
+
+
+// --- Mobile Menu Toggle Script ---
+    document.addEventListener('DOMContentLoaded', () => {
+        const menuToggle = document.getElementById('menu-toggle');
+        const navLinks = document.querySelector('.nav-links');
+        
+        if(menuToggle && navLinks) {
+            menuToggle.addEventListener('click', function() {
+                navLinks.classList.toggle('active');
+            });
+        }
+    });
+
+        
+        
+    </script>
+
+<!-- Firebase Libraries (Required for authentication and database) -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+<!-- Your Firebase Config File (must be correct path) -->
+<script src="firebase.js"></script>
+
+<!-- Authentication and Menu Logic Script -->
+<script>
+    // --- This script runs after the page has loaded ---
+    document.addEventListener('DOMContentLoaded', () => {
+        // --- Mobile Menu Toggle Logic ---
+        const menuToggle = document.getElementById('menu-toggle');
+        const navLinks = document.querySelector('.nav-links');
+        if(menuToggle && navLinks) {
+            menuToggle.addEventListener('click', function() {
+                navLinks.classList.toggle('active');
+            });
+        }
+
+        // --- Initialize Firebase Authentication Check ---
+        // Checks if your firebase.js has loaded
+        if (typeof FJM !== 'undefined' && FJM.onAuthStateChanged) {
+            initAuth();
+        } else {
+            // A fallback in case firebase.js loads slowly
+            document.addEventListener('firebaseReady', initAuth);
+        }
+    });
+
+    // --- Authentication Logic (Copied from index.html) ---
+    function initAuth() {
+        const signinBtn = document.getElementById('signin-btn');
+        const walletBtn = document.getElementById('wallet-btn');
+        const headerBalance = document.getElementById('header-balance');
+        const headerBalanceAmount = document.getElementById('header-balance-amount');
+        const walletBadge = document.getElementById('wallet-notification-badge');
+        
+        // --- Auth state listener ---
+        // This is the most important part. It checks if the user is logged in.
+        FJM.onAuthStateChanged((user, data) => {
+            if (user) {
+                // --- USER IS LOGGED IN ---
+                console.log('✅ User is logged in on this page:', user.email);
+                
+                // Hide sign in button, show wallet and balance
+                signinBtn.style.display = 'none'; 
+                walletBtn.style.display = 'block';
+                headerBalance.style.display = 'block';
+                
+                // Update balance display
+                headerBalanceAmount.innerText = `$${(data.amount/100).toFixed(2)}`;
+                
+                // Check for unread notifications and update the badge
+                firebase.database().ref(`notifications/${user.uid}`).on('value', snap => {
+                    let unreadCount = 0;
+                    snap.forEach(child => {
+                        if (child.val().read === false) {
+                            unreadCount++;
+                        }
+                    });
+                    
+                    if (unreadCount > 0) {
+                        walletBadge.innerText = unreadCount > 9 ? '9+' : unreadCount;
+                        walletBadge.style.display = 'flex';
+                    } else {
+                        walletBadge.style.display = 'none';
+                    }
+                });
+                
+                // Change the button to be a "Sign Out" button
+                signinBtn.innerText = '🚪 Sign Out';
+                signinBtn.style.display = 'block'; // Show the button again
+                signinBtn.onclick = () => { // Change its function to sign out
+                    firebase.auth().signOut().then(() => {
+                        console.log('🚪 User signed out');
+                        location.reload(); // Reload the page to reset the header
+                    });
+                };
+
+            } else {
+                // --- USER IS NOT LOGGED IN ---
+                console.log('🚫 User is not logged in on this page.');
+                
+                // Show sign in button, hide everything else
+                signinBtn.style.display = 'block';
+                signinBtn.innerText = '🔑 Sign In';
+                walletBtn.style.display = 'none';
+                headerBalance.style.display = 'none';
+                walletBadge.style.display = 'none';
+
+                // Make sure the button's function is to sign in
+                signinBtn.onclick = () => {
+                    FJM.signInWithGoogle().catch(error => {
+                        console.error('❌ Sign in failed:', error);
+                        alert('Sign in failed: ' + error.message);
+                    });
+                };
+            }
+        });
+    }
+    
+
+</script>
+    
+</body>
+</html>

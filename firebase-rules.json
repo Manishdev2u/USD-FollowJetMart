@@ -1,0 +1,58 @@
+{
+  "rules": {
+    "users": {
+      "$uid": {
+        ".read": "$uid === auth.uid",
+        ".write": "$uid === auth.uid"
+      }
+    },
+    "balances": {
+      "$uid": {
+        ".read": "$uid === auth.uid || auth.uid == 'tSkV1b47rNg5OPNoRgV73q5u5dN2'",
+        ".write": "$uid === auth.uid || auth.uid == 'tSkV1b47rNg5OPNoRgV73q5u5dN2'"
+      }
+    },
+    "orders": {
+      ".read": "auth != null",
+      ".write": "auth != null",
+      "$orderId": {
+        ".read": "auth != null",
+        ".write": "auth != null || auth.uid == 'tSkV1b47rNg5OPNoRgV73q5u5dN2'"
+      }
+    },
+    "transactions": {
+      "$uid": {
+        ".read": "$uid === auth.uid || auth.uid == 'tSkV1b47rNg5OPNoRgV73q5u5dN2'",
+        ".write": "$uid === auth.uid || auth.uid == 'tSkV1b47rNg5OPNoRgV73q5u5dN2'"
+      }
+    },
+    "notifications": {
+      "$uid": {
+        ".read": "$uid === auth.uid || auth.uid == 'tSkV1b47rNg5OPNoRgV73q5u5dN2'",
+        ".write": "$uid === auth.uid || auth.uid == 'tSkV1b47rNg5OPNoRgV73q5u5dN2'"
+      }
+    },
+    "pending-funds": {
+      ".read": "auth.uid == 'tSkV1b47rNg5OPNoRgV73q5u5dN2'",
+      ".write": "auth != null",
+      "$fundId": {
+        ".read": "auth.uid == 'tSkV1b47rNg5OPNoRgV73q5u5dN2' || (auth != null && data.child('uid').val() == auth.uid)",
+        ".write": "auth != null"
+      }
+    },
+    "user-orders": {
+      "$uid": {
+        ".read": "$uid === auth.uid || auth.uid == 'tSkV1b47rNg5OPNoRgV73q5u5dN2'",
+        ".write": "$uid === auth.uid || auth.uid == 'tSkV1b47rNg5OPNoRgV73q5u5dN2'"
+      }
+    },
+    "admin-notifications": {
+      ".read": "auth.uid == 'tSkV1b47rNg5OPNoRgV73q5u5dN2'",
+      ".write": "auth != null"
+    },
+    "approvedUTRs": {
+      ".read": "auth.uid == 'tSkV1b47rNg5OPNoRgV73q5u5dN2'",
+      ".write": "auth.uid == 'tSkV1b47rNg5OPNoRgV73q5u5dN2'"
+    }
+  }
+}

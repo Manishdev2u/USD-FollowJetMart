@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wallet - FollowJetMart</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .status-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: capitalize;
+            border: 1px solid transparent;
+        }
+        .status-completed {
+            background-color: #D1FAE5;
+            color: #065F46;
+        }
+        .status-processing {
+            background-color: #FEF3C7;
+            color: #92400E;
+        }
+        .status-pending_payment {
+            background-color: #FEE2E2;
+            color: #991B1B;
+        }
+        .status-rejected {
+            background-color: #E5E7EB;
+            color: #4B5563;
+        }
+        .status-unknown {
+            background-color: #F3F4F6;
+            color: #6B7280;
+        }
+        
+        :root {
+            --primary: #5f259f; --primary-light: #7e4dd2; --success: #10B981;
+            --danger: #EF4444; --warning: #F59E0B; --text-main: #111827;
+            --text-sub: #6B7280; --surface: #FFFFFF; --bg: #F9FAFB; --border: #E5E7EB;
+        }
+        * { box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background: var(--bg); margin: 0; padding: 0; display: flex; flex-direction: column; min-height: 100vh; }
+        .wallet-container { max-width: 800px; margin: 0 auto; padding: 20px; }
+        .wallet-header { display: flex; justify-content: space-between; align-items: center; padding: 15px 0; margin-bottom: 20px; border-bottom: 1px solid var(--border); }
+        .wallet-brand { font-size: 1.5rem; font-weight: 800; color: var(--primary); }
+        .wallet-brand span { color: var(--text-main); }
+        .wallet-header-actions { display: flex; align-items: center; gap: 15px; }
+        
+        /* Override global header styles to prevent conflicts */
+        header {
+            background: transparent;
+            padding: 0;
+            border-bottom: none;
+            position: static;
+            top: auto;
+            z-index: auto;
+            box-shadow: none;
+            display: block;
+        }
+        .balance-badge { background: linear-gradient(135deg, #10b981, #059669); color: white; padding: 8px 16px; border-radius: 8px; font-weight: 600; box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3); }
+        .wallet-card { background: linear-gradient(135deg, var(--primary), #8B5CF6); border-radius: 20px; padding: 30px; color: white; margin-bottom: 30px; position: relative; overflow: hidden; box-shadow: 0 10px 30px rgba(95, 37, 159, 0.3); }
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .card-title { font-size: 1.1rem; font-weight: 600; opacity: 0.9; }
+        .balance-value { font-size: 2.5rem; font-weight: 800; }
+        .balance-stats { display: flex; justify-content: space-between; margin-top: 20px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.2); }
+        .stat-item { text-align: center; }
+        .stat-label { font-size: 0.85rem; opacity: 0.8; margin-bottom: 5px; }
+        .stat-value { font-weight: 700; font-size: 1.1rem; }
+        .section-title { font-size: 1.2rem; font-weight: 700; margin: 30px 0 20px; color: var(--text-main); }
+        .tabs { display: flex; gap: 10px; margin-bottom: 20px; }
+        .tab { padding: 10px 20px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; cursor: pointer; font-weight: 600; transition: all 0.2s; }
+        .tab.active { background: var(--primary); color: white; border-color: var(--primary); }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .form-group { margin-bottom: 20px; }
+        .form-label { display: block; margin-bottom: 8px; font-weight: 600; color: var(--text-main); }
+        .form-input { width: 100%; padding: 14px; border: 1px solid var(--border); border-radius: 12px; font-size: 1rem; outline: none; transition: 0.2s; background: var(--surface); }
+        .form-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(95, 37, 159, 0.1); }
+        .btn { background: var(--primary); color: white; border: none; border-radius: 12px; padding: 14px 20px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.2s; width: 100%; }
+        .btn:disabled { background: #D1D5DB; cursor: not-allowed; }
+        .qr-container { text-align: center; padding: 20px; background: white; border-radius: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); margin: 20px 0; display: none; }
+        .timer { font-size: 1.2rem; font-weight: 700; color: var(--danger); margin: 15px 0; }
+        .verification-options { display: none; background: var(--surface); border-radius: 16px; padding: 20px; margin-top: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        .verify-btn { background: var(--success); margin-top: 15px; }
+        .table { width: 100%; border-collapse: collapse; background: var(--surface); border-radius: 16px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        .table th, .table td { padding: 15px; border-bottom: 1px solid var(--border); text-align: left; }
+        .table th { background: #F3F4F6; font-weight: 600; }
+        .table tr:last-child td { border-bottom: none; }
+        .status-badge { padding: 5px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; text-transform: capitalize; }
+        .status-processing { background: #FEF3C7; color: #92400E; }
+        .status-completed { background: #D1FAE5; color: #065F46; }
+        .transaction-item { display:flex; justify-content:space-between; align-items:center; padding: 15px; border-bottom: 1px solid var(--border); }
+        .transaction-item:last-child { border-bottom: none; }
+        .empty-state { text-align: center; padding: 40px 20px; color: var(--text-sub); }
+        #login-prompt { text-align: center; max-width: 500px; margin: 40px auto; background: white; padding: 40px; border-radius: 16px; }
+
+        /* --- Mobile Navigation Styles --- */
+        .menu-toggle {
+            display: none;
+            flex-direction: column;
+            justify-content: space-around;
+            width: 28px;
+            height: 24px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            padding: 0;
+            z-index: 1001;
+        }
+
+        .menu-toggle span {
+            width: 100%;
+            height: 3px;
+            background-color: var(--primary);
+            border-radius: 2px;
+        }
+        
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: 60px;
+                right: 20px;
+                background-color: var(--surface);
+                width: 200px;
+                box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+                border-radius: 8px;
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 10px;
+                gap: 0;
+                z-index: 1000;
+            }
+
+            .nav-links.active {
+                display: flex;
+            }
+
+            .nav-links > * {
+                width: 100%;
+                padding: 10px;
+                margin: 5px 0;
+            }
+
+            .menu-toggle {
+                display: flex;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div style="flex: 1;">
+    
+        <div id="login-prompt" style="display: none;">
+            <h2>Access Your Wallet</h2>
+            <p style="margin: 15px 0;">Please sign in with Google to manage your funds and orders.</p>
+            <button id="prompt-signin-btn" class="btn">🔑 Sign In with Google</button>
+        </div>
+
+        <div id="wallet-container" class="wallet-container" style="display: none;">
+           <header class="wallet-header">
+                <a href="/" style="text-decoration: none;">
+                    <div class="wallet-brand">FollowJet<span>Mart</span></div>
+                </a>
+                
+                <button class="menu-toggle" id="menu-toggle">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+
+                <div class="wallet-header-actions nav-links">
+                    <a href="/" style="font-size: 1.5rem; text-decoration: none; color: var(--text-main);">🏠</a>
+                    <div class="balance-badge" id="header-balance">
+                        💰 <span id="header-balance-amount">$0.00</span>
+                    </div>
+                </div>
+            </header>
+            
+            <div class="wallet-card" id="balance-card">
+                <div class="card-header">
+                    <div class="card-title">Welcome, <span id="user-name-span">User</span></div>
+                </div>
+                <div class="balance-value" id="dash-balance">$0.00</div>
+                <div class="balance-stats">
+                    <div class="stat-item">
+                        <div class="stat-label">Wallet Balance</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">Total Spent</div>
+                        <div class="stat-value" id="dash-spent">$0.00</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="tabs">
+                <div class="tab active" data-tab="add-fund">➕ Add Fund</div>
+                <div class="tab" data-tab="transactions">🧾 Transactions</div>
+                <div class="tab" data-tab="orders">📦 Orders</div>
+            </div>
+            
+            <div class="tab-content active" id="add-fund-tab">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <h2 class="section-title" style="margin: 0;">Add Funds to Your Wallet</h2>
+                    <button id="cancel-fund-request" style="display:none; background:none; border:none; color:var(--danger); cursor:pointer; font-weight:600;">Cancel</button>
+                </div>
+                <div class="form-group" style="margin-top: 20px;">
+                    <label class="form-label">Amount ($)</label>
+                    <input type="number" id="fund-amount" class="form-input" placeholder="Enter amount (Min $0.10)" min="10" step="0.01">
+                    <div id="amount-error" style="color: var(--danger); font-size: 0.8rem; margin-top: 5px; display: none;"></div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email Address</label>
+                    <input type="email" id="email-address" class="form-input" placeholder="Enter your email address" maxlength="50">
+                    <div id="email-error" style="color: var(--danger); font-size: 0.8rem; margin-top: 5px; display: none;"></div>
+                </div>
+                <button id="redirect-to-whatsapp" class="btn">💬 Pay via WhatsApp</button>
+                
+                <div class="qr-container" id="qr-container">
+                    <h3>Step 2: Complete Payment via WhatsApp</h3>
+                    <p>Click the button below to contact our support team and send your payment.</p>
+                    <button id="whatsapp-btn" class="btn" style="background: #25D366; margin: 10px 0;">
+                        💬 Send Payment Details via WhatsApp
+                    </button>
+                    <div class="timer" id="timer">⏰ Time Left: 50:00</div>
+                </div>
+                
+                <div class="verification-options" id="verification-options">
+                    <h3>Step 3: Confirm Payment</h3>
+                    <p>After sending payment via WhatsApp, enter the transaction details to submit your request.</p>
+                    <div class="form-group">
+                        <label class="form-label">WhatsApp Transaction ID</label>
+                        <input type="text" id="whatsapp-txn-id" class="form-input" placeholder="Enter WhatsApp transaction reference" maxlength="20">
+                        <div id="whatsapp-txn-error" style="color: var(--danger); font-size: 0.8rem; margin-top: 5px; display: none;"></div>
+                    </div>
+                    <button id="verify-payment" class="btn verify-btn">✅ Submit WhatsApp Payment</button>
+                </div>
+            </div>
+            
+            <div class="tab-content" id="transactions-tab">
+                <h2 class="section-title">Transaction History</h2>
+                <div id="transactions-loading" style="text-align: center; padding: 40px 20px; display: none;">
+                    <div style="font-size: 1.5rem; margin-bottom: 10px;">🔄</div>
+                    <div>Loading transactions...</div>
+                </div>
+                <div id="transactions-list" style="background: white; border-radius: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
+                    <div class="empty-state">No transactions yet.</div>
+                </div>
+            </div>
+            
+            <div class="tab-content" id="orders-tab">
+                <h2 class="section-title">Order History</h2>
+                <div id="orders-loading" style="text-align: center; padding: 40px 20px; display: none;">
+                    <div style="font-size: 1.5rem; margin-bottom: 10px;">🔄</div>
+                    <div>Loading orders...</div>
+                </div>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Service</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="orders-tbody">
+                        <tr><td colspan="3" class="empty-state">No orders yet.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            
+        </div>
+        
+        <footer class="site-footer">
+            <div class="container">
+                <div class="footer-content">
+                    <div class="footer-column about">
+                        <a href="/" class="brand">FollowJet<span>Mart</span></a>
+                        <p class="about-text">
+                            Your one-stop solution for boosting social media presence safely and effectively.
+                        </p>
+                        <div class="social-links">
+                            <a href="https://www.instagram.com/followjetmart1" aria-label="Instagram">IG</a>
+                        </div>
+                    </div>
+                    <div class="footer-column links">
+                        <h3>Quick Links</h3>
+                        <ul>
+                            <li><a href="/">Home</a></li>
+                            <li><a href="/wallet">Wallet</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-column links">
+                        <h3>Support</h3>
+                        <ul>
+                            <li><a href="/contact">Contact Us</a></li>
+                            <li><a href="/faq">FAQ</a></li>
+                            <li><a href="/terms-of-service">Terms of Service</a></li>
+                            <li><a href="/privacy-policy">Privacy Policy</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-column contact">
+                        <h3>Get in Touch</h3>
+                        <p>Have questions? We're here to help!</p>
+                        <a href="mailto:followjetmart@gmail.com" class="contact-email">followjetmart@gmail.com</a>
+                    </div>
+                </div>
+                <div class="footer-bottom">
+                    <div class="footer-links">
+                        <a href="/terms-of-service">Terms of Service</a>
+                        <a href="/privacy-policy">Privacy Policy</a>
+                        <a href="/contact">Contact Us</a>
+                        <a href="/faq">FAQ</a>
+                    </div>
+                    <p>&copy; 2025 FollowJetMart. All Rights Reserved.</p>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+    <script src="firebase.js"></script>
+    <script>
+        let currentUser = null;
+        let timerInterval = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (typeof FJM !== 'undefined' && FJM.onAuthStateChanged) {
+                wireWallet();
+            } else {
+                document.addEventListener('firebaseReady', wireWallet);
+            }
+            
+            const menuToggle = document.getElementById('menu-toggle');
+            const navLinks = document.querySelector('.nav-links');
+            if(menuToggle && navLinks) {
+                menuToggle.addEventListener('click', function() {
+                    navLinks.classList.toggle('active');
+                });
+            }
+        });
+
+        function wireWallet() {
+            FJM.onAuthStateChanged(async (user, data) => {
+                const isLoggedIn = !!user;
+                document.getElementById('wallet-container').style.display = isLoggedIn ? 'block' : 'none';
+                document.getElementById('login-prompt').style.display = isLoggedIn ? 'none' : 'block';
+
+                if (isLoggedIn) {
+                    currentUser = user;
+                    const safeData = data || { amount: 0, totalSpent: 0 };
+                    
+                    document.getElementById('user-name-span').innerText = user.displayName.split(' ')[0];
+                    updateBalanceDisplay(safeData);
+                    
+                    await loadData(user.uid);
+                    setupFundRequest(user);
+                    setupTabs();
+                }
+            });
+            document.getElementById('prompt-signin-btn').addEventListener('click', () => FJM.signInWithGoogle());
+        }
+
+        function updateBalanceDisplay(data) {
+            const amount = parseFloat(data.amount || 0);
+            const spent = parseFloat(data.totalSpent || 0);
+            document.getElementById('header-balance-amount').innerText = `$${(amount/100).toFixed(2)}`;
+            document.getElementById('dash-balance').innerText = `$${(amount/100).toFixed(2)}`;
+            document.getElementById('dash-spent').innerText = `$${(spent/100).toFixed(2)}`;
+        }
+
+        async function loadData(uid) {
+            try {
+                // Show loading indicators
+                document.getElementById('orders-loading').style.display = 'block';
+                document.getElementById('transactions-loading').style.display = 'block';
+                document.getElementById('orders-tbody').parentElement.style.display = 'none';
+                document.getElementById('transactions-list').style.display = 'none';
+                
+                await Promise.all([
+                    loadOrders(uid),
+                    loadTransactions(uid)
+                ]);
+            } catch (error) {
+                console.error("Error loading wallet data:", error);
+            }
+        }
+
+      async function loadOrders(uid) {
+            const tbody = document.getElementById('orders-tbody');
+            const loading = document.getElementById('orders-loading');
+            
+            // Show loading indicator
+            loading.style.display = 'block';
+            tbody.parentElement.style.display = 'none';
+            
+            try {
+                const orders = await FJM.getOrderHistory(uid);
+                if (orders.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="3" class="empty-state">No orders yet.</td></tr>';
+                    return;
+                }
+                tbody.innerHTML = orders.map(o => {
+                    const status = o.status || 'unknown';
+                    const statusText = status.replace(/_/g, ' ');
+                    
+                    return `<tr>
+                        <td><strong>${o.quantity || o.qty} ${o.service}</strong></td>
+                        <td>$${(o.price/100).toFixed(2)}</td>
+                        <td><span class="status-badge status-${status}">${statusText}</span></td>
+                    </tr>`;
+                }).join('');
+            } catch (error) {
+                console.error('Error loading orders:', error);
+                tbody.innerHTML = '<tr><td colspan="3" class="empty-state">Error loading orders. Please refresh.</td></tr>';
+            } finally {
+                // Hide loading indicator and show content
+                loading.style.display = 'none';
+                tbody.parentElement.style.display = 'table';
+            }
+        }
+
+       async function loadTransactions(uid) {
+            const container = document.getElementById('transactions-list');
+            const loading = document.getElementById('transactions-loading');
+            
+            // Show loading indicator
+            loading.style.display = 'block';
+            container.style.display = 'none';
+            
+            try {
+                const transactions = await FJM.getTransactions(uid);
+                if (transactions.length === 0) {
+                    container.innerHTML = '<div class="empty-state">No transactions yet.</div>';
+                    return;
+                }
+                container.innerHTML = transactions.map(t => {
+                    let dateStr = 'Processing...';
+                    if (t.timestamp && !isNaN(t.timestamp)) {
+                        dateStr = new Date(t.timestamp).toLocaleString();
+                    }
+    
+                    let color, sign, amountText;
+                    if (t.type === 'rejected') {
+                        color = 'var(--danger)';
+                        sign = '❌';
+                        amountText = `$${(t.amount/100).toFixed(2)}`;
+                    } else if (t.type === 'credit') {
+                        color = 'var(--success)';
+                        sign = '+';
+                        amountText = `$${(t.amount/100).toFixed(2)}`;
+                    } else if (t.type === 'pending_credit') {
+                        color = 'var(--warning)';
+                        sign = '+';
+                        amountText = `$${(t.amount/100).toFixed(2)}`;
+                    } else { // Debit
+                        color = 'var(--danger)';
+                        sign = '-';
+                        amountText = `$${(t.amount/100).toFixed(2)}`;
+                    }
+                    
+                    return `<div class="transaction-item">
+                        <div>
+                            <div style="font-weight: 600; color: ${color};">${t.description}</div>
+                            <div style="font-size: 0.8rem; color: var(--text-sub);">${dateStr}</div>
+                        </div>
+                        <div style="font-weight: 700; font-size: 1.1rem; color: ${color};">
+                            ${sign} ${amountText}
+                        </div>
+                    </div>`;
+                }).join('');
+            } catch (error) {
+                console.error('Error loading transactions:', error);
+                container.innerHTML = '<div class="empty-state">Error loading transactions. Please refresh.</div>';
+            } finally {
+                // Hide loading indicator and show content
+                loading.style.display = 'none';
+                container.style.display = 'block';
+            }
+        }
+        
+        function setupTabs() {
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    if (timerInterval) {
+                        clearInterval(timerInterval);
+                        timerInterval = null;
+                        document.getElementById('fund-amount').disabled = false;
+                        document.getElementById('phone-number').disabled = false;
+                        document.getElementById('generate-qr').disabled = false;
+                        document.getElementById('qr-container').style.display = 'none';
+                        document.getElementById('verification-options').style.display = 'none';
+                        document.getElementById('cancel-fund-request').style.display = 'none';
+                    }
+
+                    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                    tab.classList.add('active');
+                    document.getElementById(`${tab.dataset.tab}-tab`).classList.add('active');
+                });
+            });
+        }
+        
+        function setupFundRequest(user) {
+            if (window.fundRequestInitialized) return;
+            window.fundRequestInitialized = true;
+
+            const whatsappBtn = document.getElementById('redirect-to-whatsapp');
+            const verifyBtn = document.getElementById('verify-payment');
+            const cancelBtn = document.getElementById('cancel-fund-request');
+            const amountInput = document.getElementById('fund-amount');
+            const emailInput = document.getElementById('email-address');
+            const whatsappTxnInput = document.getElementById('whatsapp-txn-id');
+            const qrContainer = document.getElementById('qr-container');
+            const verificationOptions = document.getElementById('verification-options');
+
+            function resetFundUI() {
+                if (timerInterval) {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                }
+                amountInput.disabled = false;
+                emailInput.disabled = false;
+                whatsappBtn.disabled = false;
+                
+                qrContainer.style.display = 'none';
+                verificationOptions.style.display = 'none';
+                cancelBtn.style.display = 'none';
+            }
+
+            cancelBtn.addEventListener('click', resetFundUI);
+
+            whatsappBtn.addEventListener('click', function() {
+                // Clear previous errors
+                document.getElementById('amount-error').style.display = 'none';
+                document.getElementById('email-error').style.display = 'none';
+                
+                const amount = parseFloat(amountInput.value);
+                let hasError = false;
+                
+                // Validate amount
+                if (!amount || amount < 0.10) {
+                    document.getElementById('amount-error').textContent = 'Amount must be at least $0.10';
+                    document.getElementById('amount-error').style.display = 'block';
+                    hasError = true;
+                }
+                
+                // Validate email address
+                const email = emailInput.value.trim();
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!email || !emailRegex.test(email)) {
+                    document.getElementById('email-error').textContent = 'Please enter a valid email address';
+                    document.getElementById('email-error').style.display = 'block';
+                    hasError = true;
+                }
+                
+                if (hasError) {
+                    return;
+                }
+                
+                amountInput.disabled = true;
+                emailInput.disabled = true;
+                this.disabled = true;
+
+                qrContainer.style.display = 'block';
+                verificationOptions.style.display = 'block';
+                cancelBtn.style.display = 'block';
+                
+                // Set up WhatsApp button functionality
+                const whatsappContactBtn = document.getElementById('whatsapp-btn');
+                whatsappContactBtn.onclick = function() {
+                    // Create WhatsApp message with payment details
+                    const message = `Hello, I want to add $${amount} to my FollowJetMart wallet. My email is ${email}. Please provide payment instructions.`;
+                    const encodedMessage = encodeURIComponent(message);
+                    const whatsappUrl = `https://wa.me/919476332654?text=${encodedMessage}`;
+                    window.open(whatsappUrl, '_blank');
+                };
+                
+                startTimer(resetFundUI);
+            });
+
+            verifyBtn.addEventListener('click', async function() {
+                // Clear previous errors
+                document.getElementById('whatsapp-txn-error').style.display = 'none';
+                
+                const amount = parseFloat(amountInput.value);
+                const email = emailInput.value;
+                const whatsappTxnId = whatsappTxnInput.value.trim();
+                
+                let hasError = false;
+                
+                // Validate WhatsApp transaction ID
+                if (!whatsappTxnId || whatsappTxnId.length < 5) {
+                    document.getElementById('whatsapp-txn-error').textContent = 'Please enter a valid WhatsApp transaction ID';
+                    document.getElementById('whatsapp-txn-error').style.display = 'block';
+                    hasError = true;
+                }
+                
+                if (hasError) {
+                    return;
+                }
+                
+                const verificationDetails = { type: 'whatsapp', value: whatsappTxnId };
+                this.disabled = true;
+                this.innerText = 'Submitting...';
+
+                // Convert dollar amount to cents for storage (e.g., $1.00 becomes 100 cents)
+                const amountInCents = Math.round(amount * 100);
+                try {
+                    await FJM.requestFundAddition(user.uid, user.displayName, user.email, amountInCents, email, verificationDetails);
+                    await FJM.recordTransaction(user.uid, 'pending_credit', amountInCents, `Fund request (WhatsApp: ${whatsappTxnId})`);
+                    
+                    alert('✅ Request submitted! We will verify your WhatsApp payment and add funds to your wallet within 10 minutes.');
+                    
+                    amountInput.value = '';
+                    emailInput.value = '';
+                    whatsappTxnInput.value = '';
+                    
+                    resetFundUI();
+                    
+                    await loadTransactions(user.uid);
+                } catch (e) {
+                    alert('Error submitting request: ' + e.message);
+                } finally {
+                    this.disabled = false;
+                    this.innerText = '✅ Submit WhatsApp Payment';
+                }
+            });
+        }
+        
+        function startTimer(onTimerEndCallback) {
+            let timeLeft = 50 * 60;
+            const timerEl = document.getElementById('timer');
+            if (timerInterval) clearInterval(timerInterval);
+
+            const updateTimerDisplay = () => {
+                const minutes = Math.floor(timeLeft / 60);
+                const seconds = timeLeft % 60;
+                timerEl.textContent = `⏰ Time Left: ${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            };
+
+            updateTimerDisplay();
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                    alert('Time expired. Please restart the payment process.');
+                    if (onTimerEndCallback) onTimerEndCallback();
+                }
+            }, 1000);
+        }
+    </script>
+    
+</body>
+</html>

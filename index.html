@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+    <!-- Google tag (gtag.js) - NOTE: For production, consider loading analytics ID from environment variables -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-WV8QF8HZ7T"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-WV8QF8HZ7T');
+</script>
+    
+    <meta name="google-site-verification" content="XE-dFdKXZ_LjM8VkifdVvwexCCZGvNLfvyfL-c3vBiU" />
+    <link rel="icon" type="image/png" sizes="512x512" href="favicon.png">
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FollowJetMart | Premium Growth</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet"  > 
+    <link rel="stylesheet" href="style.css">
+    
+    <style>
+
+        
+        :root {
+            --primary: #5f259f;
+            --surface: #ffffff;
+            --bg: #F5F7FA;
+            --text-main: #111827;
+            --text-sub: #6B7280;
+            --border: #E5E7EB;
+            --badge: #F43F5E;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background: var(--bg); color: var(--text-main); }
+
+        /* HEADER */
+        header {
+            background: var(--surface);
+            padding: 18px 20px;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .brand { font-weight: 800; font-size: 1.25rem; letter-spacing: -0.5px; }
+        .brand span { color: var(--primary); }
+        .status-pill { background: #ECFDF5; color: #10B981; padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; display: flex; align-items: center; gap: 6px; border: 1px solid #D1FAE5; }
+        .dot { width: 6px; height: 6px; background: #10B981; border-radius: 50%; animation: pulse 2s infinite; }
+
+        /* TABS */
+        .tabs-container { padding: 15px 20px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; background: var(--bg); }
+        .tab {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 16px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-sub);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+        .tab:hover { border-color: var(--primary); }
+        .tab.active { background: var(--primary); color: white; border-color: var(--primary); transform: scale(1.02); }
+
+        /* SERVICE SELECTOR */
+        .service-selector { display: flex; gap: 10px; padding: 15px 20px; background: var(--surface); border-bottom: 1px solid var(--border); overflow-x: auto; -ms-overflow-style: none; scrollbar-width: none; }
+        .service-selector::-webkit-scrollbar { display: none; }
+        .service-btn { display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; border: 1px solid var(--border); border-radius: 20px; background: var(--surface); cursor: pointer; transition: all 0.2s; font-weight: 500; font-size: 0.9rem; white-space: nowrap; position: relative; }
+        .service-btn:hover { border-color: var(--primary); }
+        .service-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+        .service-btn.coming-soon { opacity: 0.6; cursor: not-allowed; }
+        .coming-soon-badge { position: absolute; top: -8px; right: -8px; background: #F43F5E; color: white; font-size: 0.65rem; padding: 2px 6px; border-radius: 10px; font-weight: 700; }
+
+        /* GRID */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            padding: 0 20px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px 15px;
+            text-align: center;
+            transition: transform 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        .card:active { transform: scale(0.96); }
+        .card:hover { border-color: var(--primary); box-shadow: 0 10px 25px rgba(95, 37, 159, 0.15); }
+        
+        .card-qty { font-size: 1.4rem; font-weight: 800; display: block; margin-bottom: 8px; color: var(--text-main); }
+        .card-price { color: var(--primary); font-weight: 700; font-size: 1rem; background: #F3E8FF; padding: 6px 12px; border-radius: 8px; display: inline-block; }
+        .card-sub { font-size: 0.75rem; color: var(--text-sub); margin-top: 10px; display: block; font-weight: 500; }
+        
+        .badge {
+            position: absolute; top: 0; right: 0; background: var(--badge); color: white;
+            font-size: 0.65rem; font-weight: 700; padding: 4px 10px; border-bottom-left-radius: 10px; text-transform: uppercase;
+        }
+
+        /* UPGRADES SECTION */
+        .upgrades-section {
+            background: var(--surface);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border);
+        }
+        .upgrade-title { font-size: 1rem; font-weight: 700; margin-bottom: 15px; color: var(--text-main); }
+        .input-row { display: flex; gap: 10px; margin-bottom: 15px; align-items: flex-end; }
+        .input-col { flex: 1; }
+        .input-label { font-size: 0.8rem; font-weight: 600; color: var(--text-sub); margin-bottom: 6px; display: block; }
+        .input-field { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 0.95rem; outline: none; transition: 0.2s; }
+        .input-field:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(95, 37, 159, 0.1); }
+        .calc-btn { background: var(--primary); color: white; padding: 10px 16px; border: none; border-radius: 10px; font-weight: 600; cursor: pointer; transition: 0.2s; white-space: nowrap; }
+        .calc-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(95, 37, 159, 0.3); }
+        .calc-btn:active { transform: scale(0.95); }
+        
+        .price-display { background: #F3E8FF; padding: 15px; border-radius: 12px; text-align: center; margin-bottom: 15px; border: 2px solid var(--primary); }
+        .price-label { font-size: 0.8rem; color: var(--text-sub); margin-bottom: 5px; }
+        .price-value { font-size: 1.8rem; font-weight: 800; color: var(--primary); }
+        .price-warning { font-size: 0.75rem; color: #DC2626; margin-top: 5px; }
+
+        .custom-btn { width: 100%; background: var(--primary); color: white; padding: 14px; border: none; border-radius: 12px; font-weight: 700; cursor: pointer; transition: 0.2s; font-size: 0.95rem; }
+        .custom-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(95, 37, 159, 0.3); }
+        .custom-btn:disabled { background: #D1D5DB; cursor: not-allowed; }
+        .custom-btn:active:not(:disabled) { transform: scale(0.96); }
+
+        /* COMBO PACKS */
+        .combo-container { padding: 20px; max-width: 600px; margin: 0 auto; }
+        .combo-header { text-align: center; margin-bottom: 30px; }
+        .combo-title { font-size: 1.3rem; font-weight: 800; color: var(--text-main); margin-bottom: 8px; }
+        .combo-subtitle { font-size: 0.9rem; color: var(--text-sub); }
+        
+        .combo-section { margin-bottom: 35px; }
+        .combo-section-title { font-size: 1rem; font-weight: 700; text-align: center; color: var(--text-main); margin-bottom: 20px; padding-bottom: 12px; border-bottom: 2px solid var(--primary); }
+        
+        .combo-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 20px; }
+        .combo-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 18px 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+        .combo-card:hover { border-color: var(--primary); box-shadow: 0 8px 20px rgba(95, 37, 159, 0.12); transform: translateY(-2px); }
+        .combo-card:active { transform: scale(0.96); }
+        
+        .combo-price { font-size: 1.5rem; font-weight: 800; color: var(--text-main); margin-bottom: 10px; }
+        .combo-feature { font-size: 0.75rem; color: var(--text-sub); margin: 6px 0; display: flex; align-items: center; justify-content: center; gap: 4px; }
+        .combo-feature-icon { font-size: 0.85rem; }
+        
+        .combo-benefits { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 20px; text-align: center; }
+        .combo-benefits-title { font-size: 0.95rem; font-weight: 700; color: var(--text-main); margin-bottom: 12px; }
+        .combo-benefits-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+        .combo-benefit-item { font-size: 0.8rem; color: var(--text-sub); padding: 8px; }
+        .combo-benefit-item::before { content: "✓ "; color: var(--primary); font-weight: 700; }
+        
+        .combo-cta { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px; text-align: center; }
+        .combo-cta-text { font-size: 1rem; font-weight: 700; color: var(--text-main); margin-bottom: 12px; }
+        .combo-cta-subtext { font-size: 0.8rem; color: var(--text-sub); }
+
+        /* TOAST */
+        .toast {
+            position: fixed; bottom: 60px; left: 20px; background: rgba(17, 24, 39, 0.9); color: white;
+            padding: 12px 16px; border-radius: 12px; font-size: 0.85rem; font-weight: 500;
+            display: flex; align-items: center; gap: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            z-index: 999; backdrop-filter: blur(5px); opacity: 0; transform: translateY(20px);
+            transition: all 0.4s; pointer-events: none;
+        }
+        .toast.show { opacity: 1; transform: translateY(0); }
+
+        /* WHATSAPP BUTTON */
+        .whatsapp-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background: #25D366;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(37, 211, 102, 0.4);
+            transition: all 0.3s ease;
+            z-index: 99;
+            text-decoration: none;
+            font-size: 28px;
+        }
+        .whatsapp-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(37, 211, 102, 0.6);
+        }
+        .whatsapp-btn:active {
+            transform: scale(0.95);
+        }
+        
+        .fade-in { animation: fadeIn 0.4s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+        
+        /* Header Auth Elements */
+        #header-balance:hover { transform: scale(1.05); transition: all 0.2s ease; }
+        #wallet-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(95, 37, 159, 0.4); }
+        #signin-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(95, 37, 159, 0.4); }
+
+        /* --- NEW: Mobile Navigation Styles --- */
+        .menu-toggle {
+            display: none;
+            flex-direction: column;
+            justify-content: space-around;
+            width: 28px;
+            height: 24px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            padding: 0;
+            z-index: 101;
+        }
+
+        .menu-toggle span {
+            width: 100%;
+            height: 3px;
+            background-color: var(--primary);
+            border-radius: 2px;
+        }
+        
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: 70px;
+                right: 20px;
+                background-color: var(--surface);
+                width: 200px;
+                box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+                border-radius: 8px;
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 10px;
+                gap: 0;
+            }
+
+            .nav-links.active {
+                display: flex;
+            }
+
+            .nav-links > * {
+                width: 100%;
+                padding: 10px;
+                margin: 5px 0;
+            }
+
+            .nav-links #signin-btn, .nav-links #wallet-btn {
+                width: 100%;
+                text-align: center;
+            }
+            
+            .nav-links .status-pill {
+                display: none;
+            }
+
+            .menu-toggle {
+                display: flex;
+            }
+            
+            /* Hide original desktop elements on mobile */
+            header .nav-links:not(.active) {
+                display: none;
+            }
+        }
+        /* --- End of Mobile Navigation Styles --- */
+    </style>
+</head>
+<body>
+
+    <header>
+        <a href="/" class="brand">FollowJet<span>Mart</span></a>
+        
+        <!-- NEW: Hamburger Menu Button -->
+        <button class="menu-toggle" id="menu-toggle">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+
+        <!-- UPDATED: Nav Links Wrapper -->
+        <div class="nav-links">
+            <!-- Balance display in header -->
+            <div id="header-balance" style="display: none; background: linear-gradient(135deg, #10b981, #059669); color: white; padding: 8px 16px; border-radius: 8px; font-weight: 600; box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3); font-size: 0.85rem;">
+                💰 <span id="header-balance-amount">$0.00</span>
+            </div>
+            <!-- Wallet button -->
+            <a href="/wallet" id="wallet-btn" style="display: none; background: var(--primary); color: white; padding: 8px 16px; border-radius: 8px; font-weight: 600; text-decoration: none; position: relative; font-size: 0.85rem; transition: all 0.2s;">
+                👛 Wallet
+                <span id="wallet-notification-badge" style="display: none; position: absolute; top: -5px; right: -5px; background: #F43F5E; color: white; border-radius: 50%; width: 18px; height: 18px; font-size: 0.7rem; align-items: center; justify-content: center; font-weight: 700;">0</span>
+            </a>
+            <!-- Sign in button -->
+            <button id="signin-btn" style="background: var(--primary); color: white; padding: 8px 16px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.2s; font-size: 0.85rem;">🔑 Sign In</button>
+            <div class="status-pill"><div class="dot"></div>System Online</div>
+        </div>
+    </header>
+
+    <!-- Main content wrapper -->
+    <div style="flex: 1;">
+    
+    <!-- Rest of the body remains the same -->
+    <div class="service-selector">
+        <button class="service-btn active" onclick="switchService('instagram', this)">📱 Instagram</button>
+        <button class="service-btn coming-soon" onclick="switchService('facebook', this)">f Facebook<span class="coming-soon-badge">Soon</span></button>
+        <button class="service-btn coming-soon" onclick="switchService('youtube', this)">▶️ YouTube<span class="coming-soon-badge">Soon</span></button>
+    </div>
+
+    <div class="tabs-container">
+        <div class="tab active" onclick="filter('followers', this)">Followers</div>
+        <div class="tab" onclick="filter('likes', this)">Likes</div>
+        <div class="tab" onclick="filter('views', this)">Views</div>
+        <div class="tab" onclick="filter('comments', this)">Comments</div>
+        <div class="tab" onclick="filter('combos', this)">🎁Combos</div>
+        <div class="tab" onclick="filter('upgrades', this)">⚡Custom</div>
+    </div>
+
+    <div id="service-grid" class="grid"></div>
+    <div id="combos-container" style="display: none;"></div>
+    <div id="upgrades-container" style="display: none; padding: 20px; max-width: 600px; margin: 0 auto;"></div>
+
+    <!-- ======================= FOOTER START ======================= -->
+<footer class="site-footer">
+    <div class="container">
+        <div class="footer-content">
+            <!-- Column 1: Brand and About -->
+            <div class="footer-column about">
+                <a href="/" class="brand">FollowJet<span>Mart</span></a>
+                <p class="about-text">
+                    Your one-stop solution for boosting social media presence safely and effectively.
+                </p>
+                <div class="social-links">
+                    <!-- Replace '#' with your actual social media links -->
+                    <a href="https://www.instagram.com/followjetmart1" aria-label="Instagram">IG</a>
+                </div>
+            </div>
+
+            <!-- Column 2: Quick Links -->
+            <div class="footer-column links">
+                <h3>Quick Links</h3>
+                <ul>
+                    <li><a href="/">Home</a></li>
+                    <li><a href="/wallet">Wallet</a></li>
+                </ul>
+            </div>
+
+            <!-- Column 3: Support -->
+            <div class="footer-column links">
+                <h3>Support</h3>
+                <ul>
+                    <li><a href="/contact">Contact Us</a></li>
+                    <li><a href="/faq">FAQ</a></li>
+                    <li><a href="/terms-of-service">Terms of Service</a></li>
+                    <li><a href="/privacy-policy">Privacy Policy</a></li>
+                </ul>
+            </div>
+
+            <!-- Column 4: Contact -->
+            <div class="footer-column contact">
+                <h3>Get in Touch</h3>
+                <p>Have questions? We're here to help!</p>
+                <a href="mailto:followjetmart@gmail.com" class="contact-email">followjetmart@gmail.com</a>
+                
+
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <div class="footer-links">
+                <a href="/terms-of-service">Terms of Service</a>
+                <a href="/privacy-policy">Privacy Policy</a>
+                <a href="/contact">Contact Us</a>
+                <a href="/faq">FAQ</a>
+            </div>
+            <p>&copy; 2025 FollowJetMart. All Rights Reserved.</p>
+        </div>
+    </div>
+</footer>
+<!-- ======================= FOOTER END ======================= -->
+
+    <div id="toast" class="toast"><span style="font-size: 1.2rem;">⚡</span><span id="toast-text">...</span></div>
+
+    <a id="whatsapp-btn" class="whatsapp-btn" target="_blank" rel="noopener noreferrer">💬</a>
+    
+    </div> <!-- Close main content wrapper -->
+    
+    <script>
+        // ... (existing script content remains the same)
+        const services = {
+            followers: [
+                { qty: '1K', price: 159 }, { qty: '2K', price: 289 },
+                { qty: '5K', price: 699, badge: '⭐ Most Popular' }, { qty: '10K', price: 1259 },
+                { qty: '20K', price: 2199, badge: 'Popular' }, { qty: '50K', price: 4999 }
+            ],
+            likes: [
+                { qty: '1K', price: 79 }, { qty: '3K', price: 209 }, { qty: '5K', price: 319, badge: '⭐ Best Seller' },
+                { qty: '10K', price: 569 }, { qty: '20K', price: 999 }, { qty: '50K', price: 2499 }
+            ],
+            views: [
+                { qty: '5K', price: 79 }, { qty: '10K', price: 119, badge: '⭐ Top Choice' },
+                { qty: '50K', price: 389 }, { qty: '100K', price: 649 }, { qty: '500K', price: 1999, badge: '⭐ Value' }, { qty: '1M', price: 2799 }
+            ],
+            comments: [
+                { qty: '100', price: 49, badge: '⭐ Top Choice' }, { qty: '300', price: 129 }, { qty: '1K', price: 389, badge: '⭐ Top Choice' },
+               { qty: '2K', price: 629 }, { qty: '5K', price: 1299 }, { qty: '10K', price: 2199, badge: '⭐ Value' }
+            ]
+        };
+
+        function render(category) {
+            const grid = document.getElementById('service-grid');
+            const upgradesContainer = document.getElementById('upgrades-container');
+            const combosContainer = document.getElementById('combos-container');
+            
+            if (category === 'upgrades') {
+                grid.style.display = 'none';
+                combosContainer.style.display = 'none';
+                upgradesContainer.style.display = 'block';
+                renderUpgrades();
+            } else if (category === 'combos') {
+                grid.style.display = 'none';
+                upgradesContainer.style.display = 'none';
+                combosContainer.style.display = 'block';
+                renderCombos();
+            } else {
+                grid.style.display = 'grid';
+                upgradesContainer.style.display = 'none';
+                combosContainer.style.display = 'none';
+                grid.innerHTML = '';
+                grid.className = 'grid fade-in';
+                services[category].forEach(item => {
+                    let badgeHTML = item.badge ? `<div class="badge">${item.badge}</div>` : '';
+                    grid.innerHTML += `
+                        <div class="card" onclick="goToPayment('${category}', '${item.qty}', '${item.price}')">
+                            ${badgeHTML}
+                            <span class="card-qty">${item.qty}</span>
+                            <span class="card-price">$${(item.price/100).toFixed(2)}</span>
+                            <span class="card-sub">Instant Delivery</span>
+                        </div>`;
+                });
+            }
+        }
+
+        function renderUpgrades() {
+            const container = document.getElementById('upgrades-container');
+            container.innerHTML = `
+                <div class="upgrades-section fade-in">
+                    <div class="upgrade-title">🎯 Custom Order</div>
+                    
+                    <div class="input-row">
+                        <div class="input-col">
+                            <label class="input-label">Service Type</label>
+                            <select id="upgrade-service" class="input-field" onchange="autoCalculate()">
+                                <option value="followers">Followers</option>
+                                <option value="likes">Likes</option>
+                                <option value="views">Views</option>
+                                <option value="comments">Comments</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="input-row">
+                        <div class="input-col">
+                            <label class="input-label">Quantity</label>
+                            <input type="number" id="upgrade-qty" class="input-field" placeholder="Enter quantity" min="1" oninput="autoCalculate()">
+                        </div>
+                    </div>
+                    <div class="price-display">
+                        <div class="price-label">Total Price</div>
+                        <div class="price-value" id="upgrade-price">$0.20</div>
+                        <div class="price-warning" id="upgrade-warning"></div>
+                    </div>
+                    <button class="custom-btn" id="upgrade-btn" onclick="goToCustomPayment()" disabled>
+                        Proceed to Payment →
+                    </button>
+                </div>
+            `;
+        }
+
+        function getMinPrice(service) {
+            switch(service) {
+                case 'followers': return 159; // $1.59 minimum
+                case 'likes': return 79;      // $0.79 minimum
+                case 'views': return 79;      // $0.79 minimum
+                case 'comments': return 49;   // $0.49 minimum
+                default: return 20;
+            }
+        }
+
+        function autoCalculate() {
+            const service = document.getElementById('upgrade-service').value;
+            const qty = parseInt(document.getElementById('upgrade-qty').value) || 0;
+            const btn = document.getElementById('upgrade-btn');
+            const warningEl = document.getElementById('upgrade-warning');
+            const priceEl = document.getElementById('upgrade-price');
+
+            let price = 0;
+            let warning = '';
+
+            if (qty > 0) {
+                // Price calculation based on service type
+                if (service === 'followers') {
+                    price = Math.max(159, Math.ceil(qty * 0.00159)); // Based on $1.59 per 1K followers
+                } else if (service === 'likes') {
+                    price = Math.max(79, Math.ceil(qty * 0.00079)); // Based on $0.79 per 1K likes
+                } else if (service === 'views') {
+                    price = Math.max(79, Math.ceil(qty * 0.00079)); // Based on $0.79 per 5K views
+                } else if (service === 'comments') {
+                    price = Math.max(49, Math.ceil(qty * 0.00049)); // Based on $0.49 per 100 comments
+                }
+
+                if (price < getMinPrice(service)) {
+                    price = getMinPrice(service);
+                    warning = `⚠️ Minimum order: $${(getMinPrice(service)/100).toFixed(2)}`;
+                }
+                btn.disabled = false;
+            } else {
+                price = getMinPrice(service);
+                btn.disabled = true;
+            }
+
+            priceEl.innerText = '$' + (price/100).toFixed(2);
+            warningEl.innerText = warning;
+        }
+
+        function goToCustomPayment() {
+            const service = document.getElementById('upgrade-service').value;
+            const qty = document.getElementById('upgrade-qty').value;
+            const priceEl = document.getElementById('upgrade-price').innerText;
+            const price = Math.round(parseFloat(priceEl.replace('$', '')) * 100); // Convert dollars back to cents
+
+            // Use the same wallet balance flow
+            goToPayment(service, qty, price);
+        }
+
+        function renderCombos() {
+            const container = document.getElementById('combos-container');
+            container.innerHTML = `
+                <div class="combo-container fade-in">
+                    <div class="combo-header">
+                        <div class="combo-title">"INSTAGRAM COMBO PACKS"</div>
+                        <div class="combo-subtitle">Best Deals • Fast Delivery • No Password Needed</div>
+                    </div>
+                    <div class="combo-section">
+                        <div class="combo-section-title">Combo Packs (No Refill)</div>
+                        <div class="combo-grid">
+                            <div class="combo-card" onclick="goToPayment('combo', '10K Views + 1K Likes', 119)">
+                                <div class="combo-price">$1.19</div>
+                                <div class="combo-feature"><span class="combo-feature-icon">👁️</span> 10K Reel Views</div>
+                                <div class="combo-feature"><span class="combo-feature-icon">❤️</span> 1K Likes</div>
+                            </div>
+                            <div class="combo-card" onclick="goToPayment('combo', '35K Views + 80 Comments + 2K Likes', 299)">
+                                <div class="combo-price">$2.99</div>
+                                <div class="combo-feature"><span class="combo-feature-icon">👁️</span> 35K Reel Views</div>
+                                <div class="combo-feature"><span class="combo-feature-icon">💬</span> 80 Comments</div>
+                                <div class="combo-feature"><span class="combo-feature-icon">❤️</span> 2K Likes</div>
+                            </div>
+                            <div class="combo-card" onclick="goToPayment('combo', '70K Views + 200 Comments + 3.5K Likes', 599)">
+                                <div class="combo-price">$5.99</div>
+                                <div class="combo-feature"><span class="combo-feature-icon">👁️</span> 70K Reel Views</div>
+                                <div class="combo-feature"><span class="combo-feature-icon">💬</span> 200 Comments</div>
+                                <div class="combo-feature"><span class="combo-feature-icon">❤️</span> 3.5K Likes</div>
+                            </div>
+                            <div class="combo-card" onclick="goToPayment('combo', '120K Views + 300 Comments + 1K Followers + 5K Likes', 999)">
+                                <div class="combo-price">$9.99</div>
+                                <div class="combo-feature"><span class="combo-feature-icon">👁️</span> 120K Reel Views</div>
+                                <div class="combo-feature"><span class="combo-feature-icon">💬</span> 300 Comments</div>
+                                <div class="combo-feature"><span class="combo-feature-icon">👥</span> 1K Followers</div>
+                                <div class="combo-feature"><span class="combo-feature-icon">❤️</span> 5K Likes</div>
+                            </div>
+                            <div class="combo-card" onclick="goToPayment('combo', '220K Views + 500 Comments + 2K Followers + 7K Likes', 349)">
+                                <div class="combo-price">$349</div>
+                                <div class="combo-feature"><span class="combo-feature-icon">👁️</span> 220K Reel Views</div>
+                                <div class="combo-feature"><span class="combo-feature-icon">💬</span> 500 Comments</div>
+                                <div class="combo-feature"><span class="combo-feature-icon">�</span> 2K Followers</div>
+                                <div class="combo-feature"><span class="combo-feature-icon">❤️</span> 7K Likes</div>
+                            </div>
+                            <div class="combo-card" onclick="goToPayment('combo', '500K Views + 1K Comments + 3K Followers + 9K Likes', 2999)">
+                                <div class="combo-price">$29.99</div>
+                                <div class="combo-feature"><span class="combo-feature-icon">👁️</span> 500K Reel Views</div>
+                                <div class="combo-feature"><span class="combo-feature-icon">�</span> 1K Comments</div>
+                                <div class="combo-feature"><span class="combo-feature-icon">��</span> 3K Followers</div>
+                                <div class="combo-feature"><span class="combo-feature-icon">❤️</span> 9K Likes</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="combo-section">
+                        <div class="combo-section-title">30 Days Refill Packs (Safe)</div>
+                        <div class="combo-grid">
+                            <div class="combo-card" onclick="goToPayment('combo-refill', '10K Views + 100 Comments + 1K Followers + 1K Likes', 299)">
+                                <div class="combo-price">$2.99</div>
+                                <div class="combo-feature"><span class="combo-feature-icon">👁️</span> 10K Reel Views</div>
+                                <div class="combo-feature"><span class="combo-feature-icon">💬</span> 100 Comments</div>
+                                <div class="combo-feature"><span class="combo-feature-icon">👥</span> 1K Followers</div>
+                                <div class="combo-feature"><span class="combo-feature-icon">❤️</span> 1K Likes</div>
+                            </div>
+                            <div class="combo-card" onclick="goToPayment('combo-refill', '50K Views + 500 Comments + 3K Followers + 7K Likes', 599)">
+                                <div class="combo-price">$5.99</div>
+                                <div class="combo-feature"><span class="combo-feature-icon">👁️</span> 50K Reel Views</div>
+                                <div class="combo-feature"><span class="combo-feature-icon">💬</span> 500 Comments</div>
+                                <div class="combo-feature"><span class="combo-feature-icon">�</span> 3K Followers</div>
+                                <div class="combo-feature"><span class="combo-feature-icon">❤️</span> 7K Likes</div>
+                            </div>
+                            <div class="combo-card" onclick="goToPayment('combo-refill', '1M Views + 1K Comments + 7K Followers + 9K Likes', 999)">
+                                <div class="combo-price">$9.99</div>
+                                <div class="combo-feature"><span class="combo-feature-icon">👁️</span> 1M Reel Views</div>
+                                <div class="combo-feature"><span class="combo-feature-icon">💬</span> 1K Comments</div>
+                                <div class="combo-feature"><span class="combo-feature-icon">👥</span> 7K Followers</div>
+                                <div class="combo-feature"><span class="combo-feature-icon">❤️</span> 9K Likes</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="combo-benefits">
+                        <div class="combo-benefits-title">BENEFITS</div>
+                        <div class="combo-benefits-list">
+                            <div class="combo-benefit-item">Safe Service</div>
+                            <div class="combo-benefit-item">24/7 Support</div>
+                            <div class="combo-benefit-item">Fast Delivery</div>
+                            <div class="combo-benefit-item">Easy Ordering</div>
+                        </div>
+                    </div>
+                    <div class="combo-cta">
+                        <div class="combo-cta-text">DM to Order</div>
+                        <div class="combo-cta-subtext">Contact us on Instagram for custom packages</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function switchService(service, el) {
+            // Prevent switching to coming soon services
+            if (el.classList.contains('coming-soon')) {
+                alert('Coming Soon! We\'re working on ' + (service === 'facebook' ? 'Facebook' : 'YouTube') + ' services.');
+                return;
+            }
+            
+            document.querySelectorAll('.service-btn').forEach(btn => btn.classList.remove('active'));
+            el.classList.add('active');
+            
+            // Reset tabs to first tab when switching service
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelector('.tab').classList.add('active');
+            
+            render('followers');
+        }
+
+        function filter(cat, el) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            el.classList.add('active');
+            render(cat);
+        }
+
+        // --- SECURE SESSION LOGIC ---
+        function goToPayment(service, qty, price) {
+            // Check if user is logged in
+            const currentUser = firebase.auth().currentUser;
+            
+            if (!currentUser) {
+                alert('🔒 Please sign in first to place an order!');
+                document.getElementById('signin-btn').click();
+                return;
+            }
+            
+            // Store order in session and redirect to payment/checkout page
+            sessionStorage.setItem('currentOrder', JSON.stringify({
+                service: service,
+                qty: qty,
+                price: price
+            }));
+            
+            window.location.href = 'payment.html';
+        }
+        
+        // Place order using wallet balance
+        function placeOrderWithBalance(user, service, qty, price, currentBalance, totalSpent) {
+            const orderId = 'FJM-' + Date.now();
+            const timestamp = Date.now();
+            const orderData = {
+                orderId: orderId,
+                userId: user.uid,
+                userEmail: user.email,
+                userName: user.displayName,
+                service: service,
+                quantity: qty,
+                price: price,
+                status: 'processing',
+                paymentMethod: 'wallet',
+                timestamp: timestamp,
+                createdAt: new Date().toISOString()
+            };
+            
+            // Update balance and create order
+            const updates = {};
+            updates[`orders/${orderId}`] = orderData;
+            updates[`balances/${user.uid}/amount`] = currentBalance - price;
+            updates[`balances/${user.uid}/totalSpent`] = totalSpent + price;
+            updates[`balances/${user.uid}/updatedAt`] = timestamp;
+            
+            // Add transaction record
+            const txId = 'TX-' + Date.now();
+            updates[`transactions/${user.uid}/${txId}`] = {
+                type: 'debit',
+                amount: price,
+                description: `Order: ${qty} ${service}`,
+                orderId: orderId,
+                timestamp: timestamp
+            };
+            
+            // Add notification
+            const notifId = 'NOTIF-' + Date.now();
+            updates[`notifications/${user.uid}/${notifId}`] = {
+                message: `Order placed successfully! ${qty} ${service} - $${(price/100).toFixed(2)}`,
+                read: false,
+                timestamp: timestamp,
+                type: 'order'
+            };
+            
+            // Execute all updates
+            firebase.database().ref().update(updates)
+                .then(() => {
+                    console.log('✅ Order placed successfully:', orderId);
+                    
+                    // Send WhatsApp message
+                    sendWhatsAppOrder(orderData);
+                    
+                    // Show success message
+                    alert(
+                        `✅ Order Placed Successfully!\n\n` +
+                        `Order ID: ${orderId}\n` +
+                        `Service: ${service.toUpperCase()}\n` +
+                        `Quantity: ${qty}\n` +
+                        `Amount: $${(price/100).toFixed(2)}\n\n` +
+                        `New Balance: $${((currentBalance - price)/100).toFixed(2)}\n\n` +
+                        `📨 Order details sent to WhatsApp!\n` +
+                        `⏱️ Processing will begin shortly.`
+                    );
+                    
+                    // Redirect to wallet
+                    window.location.href = 'wallet.html';
+                })
+                .catch(error => {
+                    console.error('❌ Order placement failed:', error);
+                    alert('❌ Order failed. Please try again or contact support.');
+                });
+        }
+        
+        // Send order details via WhatsApp
+        function sendWhatsAppOrder(orderData) {
+            const randomNumber = whatsappNumbers[Math.floor(Math.random() * whatsappNumbers.length)];
+            const message = 
+                `📝 *NEW ORDER RECEIVED*\n\n` +
+                `*Order ID:* ${orderData.orderId}\n` +
+                `*Customer:* ${orderData.userName}\n` +
+                `*Email:* ${orderData.userEmail}\n\n` +
+                `*Service:* ${orderData.service.toUpperCase()}\n` +
+                `*Quantity:* ${orderData.quantity}\n` +
+                `*Amount:* $${(orderData.price/100).toFixed(2)}\n` +
+                `*Payment:* Wallet Balance\n` +
+                `*Status:* Processing\n\n` +
+                `*Time:* ${new Date(orderData.timestamp).toLocaleString()}\n\n` +
+                `Please process this order.`;
+            
+            const encodedMessage = encodeURIComponent(message);
+            const whatsappUrl = `https://wa.me/${randomNumber}?text=${encodedMessage}`;
+            
+            // Open WhatsApp in new tab
+            window.open(whatsappUrl, '_blank');
+        }
+
+        // Notifications
+        const names = ["Rohan", "Priya", "Amit", "Sneha", "Rahul", "Anjali"];
+        const actions = ["bought 1K Followers", "ordered 5K Likes", "purchased 10K Views"];
+        function showToast() {
+            const name = names[Math.floor(Math.random() * names.length)];
+            const action = actions[Math.floor(Math.random() * actions.length)];
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-text').innerText = `${name} just ${action}`;
+            toast.classList.add('show');
+            setTimeout(() => { toast.classList.remove('show'); }, 3500);
+        }
+        // WhatsApp Button Setup
+        const whatsappNumbers = ['919476332654', '918942851420']; // 2 numbers
+        function initWhatsApp() {
+            const randomNumber = whatsappNumbers[Math.floor(Math.random() * whatsappNumbers.length)];
+            const whatsappBtn = document.getElementById('whatsapp-btn');
+            whatsappBtn.href = `https://wa.me/${randomNumber}?text=Hi%20FollowJetMart%2C%20I%20need%20help%20with%20Instagram%20services`;
+        }
+        initWhatsApp();
+        render('followers');
+        setTimeout(showToast, 2000);
+        setInterval(showToast, 8000 + Math.random() * 5000);
+    </script>
+    
+    <!-- Firebase Auth Integration -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+    <script src="firebase.js"></script>
+    <script>
+        // Initialize auth on home page
+        function initAuth() {
+            const signinBtn = document.getElementById('signin-btn');
+            const walletBtn = document.getElementById('wallet-btn');
+            const headerBalance = document.getElementById('header-balance');
+            const headerBalanceAmount = document.getElementById('header-balance-amount');
+            const walletBadge = document.getElementById('wallet-notification-badge');
+            
+            // Sign in handler
+            signinBtn.addEventListener('click', () => {
+                console.log('🔑 Sign in button clicked');
+                FJM.signInWithGoogle().then(() => {
+                    console.log('✅ Sign in successful');
+                }).catch(error => {
+                    console.error('❌ Sign in failed:', error);
+                    alert('Sign in failed: ' + error.message);
+                });
+            });
+            
+            // Auth state listener
+            FJM.onAuthStateChanged((user, data) => {
+                if (user) {
+                    console.log('✅ User logged in on home page:', user.email);
+                    
+                    // Hide sign in button, show wallet button and balance
+                    signinBtn.style.display = 'none';
+                    walletBtn.style.display = 'block';
+                    headerBalance.style.display = 'block';
+                    
+                    // Update balance display
+                    headerBalanceAmount.innerText = `$${(data.amount/100).toFixed(2)}`;
+                    
+                    // Check for unread notifications
+                    const userId = user.uid;
+                    firebase.database().ref(`notifications/${userId}`).on('value', snap => {
+                        const notifications = [];
+                        snap.forEach(child => {
+                            notifications.push(child.val());
+                        });
+                        
+                        const unreadCount = notifications.filter(n => !n.read).length;
+                        if (unreadCount > 0) {
+                            walletBadge.innerText = unreadCount > 9 ? '9+' : unreadCount;
+                            walletBadge.style.display = 'flex';
+                        } else {
+                            walletBadge.style.display = 'none';
+                        }
+                    });
+                    
+                    // Sign out button (change sign in to sign out)
+                    signinBtn.innerText = '🚪 Sign Out';
+                    signinBtn.style.display = 'block';
+                    signinBtn.onclick = () => {
+                        firebase.auth().signOut().then(() => {
+                            console.log('🚪 User signed out');
+                            location.reload();
+                        });
+                    };
+                } else {
+                    console.log('🚫 User not logged in on home page');
+                    
+                    // Show sign in button, hide wallet button and balance
+                    signinBtn.style.display = 'block';
+                    signinBtn.innerText = '🔑 Sign In';
+                    walletBtn.style.display = 'none';
+                    headerBalance.style.display = 'none';
+                    walletBadge.style.display = 'none';
+                }
+            });
+        }
+        
+        // Wait for Firebase to be ready
+        document.addEventListener('DOMContentLoaded', () => {
+            if (typeof FJM !== 'undefined' && FJM.onAuthStateChanged) {
+                initAuth();
+            } else {
+                document.addEventListener('firebaseReady', initAuth);
+            }
+
+            // NEW: Mobile menu toggle logic
+            const menuToggle = document.getElementById('menu-toggle');
+            const navLinks = document.querySelector('.nav-links');
+            if(menuToggle && navLinks) {
+                menuToggle.addEventListener('click', function() {
+                    navLinks.classList.toggle('active');
+                });
+            }
+            
+
+        });
+    </script>
+</body>
+
+</html>
+
+
+
+
+
+
+
+

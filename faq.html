@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FAQ - FollowJetMart</title>
+    <!-- Link to your main stylesheet -->
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Base styles to match your theme */
+        body {
+            background: linear-gradient(135deg, #f9fafb 0%, #ede9fe 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- UPDATED as per your request --- */
+        .page-wrapper1 {
+            flex-grow: 1; /* Ensures footer stays at the bottom */
+            padding-top: 50px;
+            padding-bottom: 50px;
+        }
+        /* --- END OF UPDATE --- */
+
+        /* Styling for the FAQ container */
+        .faq-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .page-header h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .page-header p {
+            font-size: 1rem;
+            color: var(--text-sub);
+            margin-top: 5px;
+        }
+
+        /* Styling for the FAQ items (accordion) */
+        .faq-item {
+            background: white;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            border: 1px solid var(--border);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+        }
+
+        .faq-item summary {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-main);
+            padding: 20px;
+            cursor: pointer;
+            list-style: none; /* Removes default arrow */
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background-color 0.2s ease;
+        }
+        
+        .faq-item summary:hover {
+            background-color: #f9fafb;
+        }
+
+        .faq-item summary::-webkit-details-marker {
+            display: none; /* Hides default arrow in Chrome/Safari */
+        }
+
+        /* Plus/Minus icon for the accordion */
+        .faq-item summary::after {
+            content: '+';
+            font-size: 1.5rem;
+            color: var(--primary);
+            font-weight: 400;
+            transition: transform 0.3s ease;
+        }
+
+        .faq-item[open] summary::after {
+            content: '−';
+            transform: rotate(180deg);
+        }
+        
+        .faq-item[open] summary {
+            border-bottom: 1px solid var(--border);
+        }
+
+        .faq-answer {
+            padding: 20px;
+            font-size: 1rem;
+            line-height: 1.7;
+            color: var(--text-sub);
+            border-top: 1px solid var(--border);
+        }
+        
+        .faq-answer p {
+             margin-top: 0;
+             margin-bottom: 10px;
+        }
+        
+        .faq-answer p:last-child {
+            margin-bottom: 0;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .page-header h1 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ======================= HEADER (Consistent with your other pages) ======================= -->
+    <header>
+        <a href="/" class="brand">FollowJet<span>Mart</span></a>
+        <button class="menu-toggle" id="menu-toggle"><span></span><span></span><span></span></button>
+        <div class="nav-links">
+            <div id="header-balance" style="display: none; background: linear-gradient(135deg, #10b981, #059669); color: white; padding: 8px 16px; border-radius: 8px; font-weight: 600; box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3); font-size: 0.85rem; transition: all 0.2s ease;">💰 <span id="header-balance-amount">$0.00</span></div>
+            <a href="/wallet" id="wallet-btn" style="display: none; background: var(--primary); color: white; padding: 8px 16px; border-radius: 8px; font-weight: 600; text-decoration: none; position: relative; font-size: 0.85rem; transition: all 0.2s;">👛 Wallet<span id="wallet-notification-badge" style="display: none; position: absolute; top: -5px; right: -5px; background: #F43F5E; color: white; border-radius: 50%; width: 18px; height: 18px; font-size: 0.7rem; display: flex; align-items: center; justify-content: center; font-weight: 700;">0</span></a>
+            <button id="signin-btn" style="background: var(--primary); color: white; padding: 8px 16px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.2s; font-size: 0.85rem;">🔑 Sign In</button>
+            <div class="status-pill"><div class="dot"></div>System Online</div>
+        </div>
+    </header>
+    <!-- ======================= HEADER END ======================= -->
+
+    <!-- ======================= MAIN CONTENT START ======================= -->
+    <main class="page-wrapper1">
+        <div class="container">
+            <div class="faq-container">
+                <div class="page-header">
+                    <h1>Frequently Asked Questions</h1>
+                    <p>Find answers to common questions about our services.</p>
+                </div>
+
+                <!-- NEW FAQ CONTENT -->
+                <details class="faq-item"><summary>1. What is FollowJetMart?</summary><div class="faq-answer"><p>FollowJetMart is an online platform that provides Instagram promotional services such as followers, likes, views, and comments to help improve social media visibility.</p></div></details>
+                <details class="faq-item"><summary>2. Is it safe to use your services?</summary><div class="faq-answer"><p>Yes. We never ask for your Instagram password. All services are provided safely. However, you use our services at your own discretion.</p></div></details>
+                <details class="faq-item"><summary>3. Do you need my Instagram password?</summary><div class="faq-answer"><p>❌ No.<br>We never ask for passwords. We only need your Instagram username or post link.</p></div></details>
+                <details class="faq-item"><summary>4. How long does it take to deliver an order?</summary><div class="faq-answer"><p>Delivery time depends on the service selected and current demand.<br>Most orders start within minutes to a few hours, but some may take longer.</p></div></details>
+                <details class="faq-item"><summary>5. Do I need to keep my account public?</summary><div class="faq-answer"><p>✅ Yes.<br>Your Instagram account must be public during service delivery. Private accounts cannot receive services.</p></div></details>
+                <details class="faq-item"><summary>6. Can I change my username during an active order?</summary><div class="faq-answer"><p>❌ No.<br>Changing your username may stop the service, and we will not be responsible for incomplete delivery.</p></div></details>
+                <details class="faq-item"><summary>7. Will followers or likes drop?</summary><div class="faq-answer"><p>Instagram updates may cause small drops.<br>Refill is available only if mentioned on the service page.</p></div></details>
+                <details class="faq-item"><summary>8. Do you guarantee real followers?</summary><div class="faq-answer"><p>We do not guarantee that followers or engagement will be from real or active users unless clearly stated on the service description.</p></div></details>
+                <details class="faq-item"><summary>9. Can my Instagram account get banned?</summary><div class="faq-answer"><p>We have served many customers safely, but we do not guarantee protection from Instagram actions.<br>You use our services at your own risk.</p></div></details>
+                <details class="faq-item"><summary>10. Are refunds available?</summary><div class="faq-answer"><p>❌ No refunds once an order is placed.<br>Refunds are issued only if the service is not delivered at all.</p></div></details>
+                <details class="faq-item"><summary>11. Can I cancel my order after payment?</summary><div class="faq-answer"><p>No. Once an order is placed, it cannot be canceled or modified.</p></div></details>
+                <details class="faq-item"><summary>12. What payment methods do you accept?</summary><div class="faq-answer"><p>We accept UPI payments and other available payment options shown on the website.</p></div></details>
+                <details class="faq-item"><summary>13. Can I place multiple orders at once?</summary><div class="faq-answer"><p>Yes. You can place multiple orders, but we recommend waiting for one order to complete before placing another on the same account.</p></div></details>
+                <details class="faq-item"><summary>14. Do you offer customer support?</summary><div class="faq-answer"><p>Yes. Our support team is available via:<br>📱 WhatsApp<br>📧 Email<br>Support hours may vary.</p></div></details>
+                <details class="faq-item"><summary>15. Is FollowJetMart affiliated with Instagram?</summary><div class="faq-answer"><p>No. FollowJetMart is not affiliated with Instagram or Meta in any way.</p></div></details>
+                <details class="faq-item"><summary>16. What if I provide the wrong username or link?</summary><div class="faq-answer"><p>Orders placed with incorrect details are non-refundable. Please double-check before submitting.</p></div></details>
+                <details class="faq-item"><summary>17. Can I use your services for business or creator accounts?</summary><div class="faq-answer"><p>Yes. Our services can be used for personal, creator, and business accounts.</p></div></details>
+            </div>
+        </div>
+    </main>
+    <!-- ======================= MAIN CONTENT END ======================= -->
+    
+    <!-- ======================= FOOTER (Consistent with your other pages) ======================= -->
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-column about">
+                    <a href="/" class="brand">FollowJet<span>Mart</span></a>
+                    <p class="about-text">Your one-stop solution for boosting social media presence safely and effectively.</p>
+                    <div class="social-links"><a href="https://www.instagram.com/followjetmart1" aria-label="Instagram">IG</a></div>
+                </div>
+                <div class="footer-column links">
+                    <h3>Quick Links</h3>
+                    <ul>
+                        <li><a href="/">Home</a></li>
+                        <li><a href="/wallet">Wallet</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column links">
+                    <h3>Support</h3>
+                    <ul>
+                        <li><a href="/contact">Contact Us</a></li>
+                        <li><a href="/faq">FAQ</a></li>
+                        <li><a href="/terms-of-service">Terms of Service</a></li>
+                        <li><a href="/privacy-policy">Privacy Policy</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column contact">
+                    <h3>Get in Touch</h3>
+                    <p>Have questions? We're here to help!</p>
+                    <a href="mailto:followjetmart@gmail.com" class="contact-email">followjetmart@gmail.com</a>
+                    
+
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <div class="footer-links">
+                    <a href="/terms-of-service">Terms of Service</a>
+                    <a href="privacy-policy">Privacy Policy</a>
+                    <a href="/contact">Contact Us</a>
+                    <a href="/faq">FAQ</a>
+                </div>
+                <p>&copy; 2025 FollowJetMart. All Rights Reserved.</p>
+            </div>
+        </div>
+    </footer>
+    <!-- ======================= FOOTER END ======================= -->
+
+    <!-- ======================= SCRIPTS (FOR AUTH & MENU) ======================= -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+    <script src="firebase.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const menuToggle = document.getElementById('menu-toggle');
+            const navLinks = document.querySelector('.nav-links');
+            if(menuToggle && navLinks) {
+                menuToggle.addEventListener('click', () => navLinks.classList.toggle('active'));
+            }
+
+            if (typeof FJM !== 'undefined') initAuth();
+            else document.addEventListener('firebaseReady', initAuth);
+        });
+
+        function initAuth() {
+            const signinBtn = document.getElementById('signin-btn');
+            const walletBtn = document.getElementById('wallet-btn');
+            const headerBalance = document.getElementById('header-balance');
+            const headerBalanceAmount = document.getElementById('header-balance-amount');
+            const walletBadge = document.getElementById('wallet-notification-badge');
+            
+            FJM.onAuthStateChanged((user, data) => {
+                if (user) {
+                    signinBtn.style.display = 'none'; 
+                    walletBtn.style.display = 'block';
+                    headerBalance.style.display = 'block';
+                    headerBalanceAmount.innerText = `$${(data.amount/100).toFixed(2)}`;
+                    
+                    firebase.database().ref(`notifications/${user.uid}`).on('value', snap => {
+                        let unreadCount = 0;
+                        snap.forEach(child => { if (!child.val().read) unreadCount++; });
+                        walletBadge.style.display = unreadCount > 0 ? 'flex' : 'none';
+                        walletBadge.innerText = unreadCount > 9 ? '9+' : unreadCount;
+                    });
+                    
+                    signinBtn.innerText = '🚪 Sign Out';
+                    signinBtn.style.display = 'block';
+                    signinBtn.onclick = () => firebase.auth().signOut().then(() => location.reload());
+                } else {
+                    signinBtn.innerText = '🔑 Sign In';
+                    signinBtn.style.display = 'block';
+                    walletBtn.style.display = 'none';
+                    headerBalance.style.display = 'none';
+                    walletBadge.style.display = 'none';
+                    signinBtn.onclick = () => FJM.signInWithGoogle().catch(err => console.error(err));
+                }
+            });
+        }
+        
+
+    </script>
+</body>
+</html>

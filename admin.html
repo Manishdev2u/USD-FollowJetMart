@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - FollowJetMart</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* --- STATUS BADGE STYLES (UNCHANGED) --- */
+        .status-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: capitalize;
+            border: 1px solid transparent;
+        }
+        .status-completed {
+            background-color: #D1FAE5; color: #065F46; border-color: #A7F3D0;
+        }
+        .status-processing {
+            background-color: #FEF3C7; color: #92400E; border-color: #FDE68A;
+        }
+        .status-pending_payment {
+            background-color: #FEE2E2; color: #991B1B; border-color: #FECACA;
+        }
+        .status-rejected {
+            background-color: #E5E7EB; color: #4B5563; border-color: #D1D5DB;
+        }
+        .status-unknown {
+            background-color: #F3F4F6; color: #6B7280;
+        }
+        
+        /* --- BASE STYLES (UNCHANGED) --- */
+        body { background: linear-gradient(135deg, #f9fafb 0%, #ede9fe 100%); min-height: 100vh; }
+        .admin-container { max-width: 1400px; margin: 40px auto; padding: 0 20px; }
+        .admin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-bottom: 40px; }
+        .admin-card { background: white; border: none; border-radius: 16px; padding: 25px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); transition: all 0.3s ease; border-left: 4px solid var(--primary); }
+        .admin-card:hover { transform: translateY(-5px); box-shadow: 0 8px 24px rgba(0,0,0,0.12); }
+        .admin-card h3 { font-size: 0.85rem; color: var(--text-sub); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+        .admin-card .value { font-size: 2.5rem; font-weight: 800; background: linear-gradient(135deg, var(--primary) 0%, #8b5cf6 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 15px; }
+        .section-header h2 { font-size: 1.6rem; font-weight: 700; color: var(--text-main); }
+        .filter-tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+        .filter-tabs button { padding: 10px 20px; border: 2px solid var(--border); background: white; border-radius: 8px; cursor: pointer; font-weight: 600; transition: all 0.2s; }
+        .filter-tabs button:hover { border-color: var(--primary); color: var(--primary); }
+        .filter-tabs button.active { background: var(--primary); color: white; border-color: var(--primary); box-shadow: 0 4px 12px rgba(95, 37, 159, 0.3); }
+        .order-card { background: white; border: none; border-radius: 16px; padding: 25px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); transition: all 0.3s ease; border-left: 4px solid #e5e7eb; }
+        .order-card:hover { box-shadow: 0 8px 24px rgba(0,0,0,0.1); transform: translateX(5px); }
+        .order-header { display: flex; justify-content: space-between; align-items: start; margin-bottom: 15px; }
+        .order-id { font-weight: 700; color: var(--text-main); font-size: 1.1rem; }
+        .order-time { font-size: 0.85rem; color: var(--text-sub); }
+        .order-details { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px solid var(--border); }
+        .detail-item label { display: block; font-size: 0.75rem; color: var(--text-sub); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; }
+        .detail-item value { font-weight: 600; color: var(--text-main); word-break: break-all; }
+        .order-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+        .action-btn { padding: 10px 20px; border-radius: 8px; border: none; font-weight: 600; cursor: pointer; font-size: 0.9rem; transition: all 0.2s; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .btn-approve { background: linear-gradient(135deg, var(--success) 0%, #059669 100%); color: white; }
+        .btn-processing { background: linear-gradient(135deg, var(--warning) 0%, #d97706 100%); color: white; }
+        .btn-complete { background: linear-gradient(135deg, var(--primary) 0%, #7c3aed 100%); color: white; }
+        .btn-reject { background: linear-gradient(135deg, var(--danger) 0%, #dc2626 100%); color: white; }
+        .btn-export { background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%); color: white; }
+        .action-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(0,0,0,0.2); }
+        .action-btn:active { transform: translateY(0); }
+        .action-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+        .funds-section { background: white; border: none; border-radius: 16px; padding: 25px; margin-bottom: 30px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+        .pending-fund { display: flex; justify-content: space-between; align-items: center; padding: 20px; background: linear-gradient(135deg, var(--bg) 0%, #f3f4f6 100%); border-radius: 12px; margin-bottom: 15px; border-left: 4px solid var(--warning); }
+        .fund-info { flex: 1; }
+        .fund-user { font-weight: 700; margin-bottom: 5px; font-size: 1.05rem; }
+        .fund-amount { font-size: 1.4rem; color: var(--primary); font-weight: 800; }
+        .fund-actions { display: flex; gap: 10px; }
+        .search-box { width: 100%; max-width: 400px; padding: 12px 18px; border: 2px solid var(--border); border-radius: 10px; font-size: 0.95rem; transition: all 0.2s; background: white; }
+        .search-box:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(95, 37, 159, 0.1); }
+        .empty-state { text-align: center; padding: 80px 20px; color: var(--text-sub); font-size: 1.1rem; }
+        .stats-badge { display: inline-block; padding: 6px 14px; border-radius: 20px; font-size: 0.85rem; font-weight: 700; margin-left: 10px; }
+        .badge-pending { background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%); color: var(--danger); }
+        .badge-processing { background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); color: var(--warning); }
+        
+        /* NEW: Dashboard Overview Section */
+        .dashboard-overview {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        
+        /* NEW: Admin Tabs */
+        .admin-tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .admin-tab {
+            padding: 12px 24px;
+            border: none;
+            background: #f3f4f6;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        .admin-tab:hover {
+            background: #e5e7eb;
+        }
+        .admin-tab.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        /* NEW: Tab Content */
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        
+        /* NEW: Export Button */
+        .export-section {
+            margin-bottom: 20px;
+            text-align: right;
+        }
+        
+        /* NEW: Notifications */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            transform: translateX(120%);
+            transition: transform 0.3s ease;
+        }
+        .notification.show {
+            transform: translateX(0);
+        }
+        .notification.success {
+            background: var(--success);
+        }
+        .notification.error {
+            background: var(--danger);
+        }
+        
+        /* NEW: Loading indicator */
+        .loading {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-sub);
+        }
+        .loading-spinner {
+            border: 4px solid rgba(0,0,0,0.1);
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* NEW: Charts Section */
+        .charts-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        
+        .chart-container {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+        
+        .chart-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: var(--text-main);
+        }
+        
+        /* NEW: User Management Section */
+        .user-section {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+        
+        .user-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            margin-bottom: 10px;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+        
+        /* --- Mobile Navigation Styles (UNCHANGED) --- */
+        .menu-toggle { display: none; flex-direction: column; justify-content: space-around; width: 28px; height: 24px; background: transparent; border: none; cursor: pointer; padding: 0; z-index: 101; }
+        .menu-toggle span { width: 100%; height: 3px; background-color: var(--primary); border-radius: 2px; }
+
+        /* --- NEW: RESPONSIVE DESIGN IMPROVEMENTS --- */
+        @media (max-width: 768px) {
+            .admin-container {
+                margin-top: 20px;
+                padding: 0 15px;
+            }
+
+            .section-header h2 {
+                font-size: 1.4rem;
+            }
+            .admin-card .value {
+                font-size: 2rem;
+            }
+
+            .admin-card, .funds-section, .order-card, .user-section {
+                padding: 20px;
+            }
+
+            /* Makes pending fund requests stack vertically on mobile */
+            .pending-fund {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 20px;
+            }
+
+            .fund-actions {
+                width: 100%;
+                flex-direction: column;
+            }
+            
+            .fund-actions .action-btn {
+                width: 100%;
+                text-align: center;
+                padding: 12px;
+            }
+
+            /* Improves order card layout on mobile */
+            .order-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            
+            .order-details {
+                grid-template-columns: 1fr; /* Force single column on mobile */
+            }
+
+            .search-box {
+                max-width: 100%;
+            }
+
+            /* Fixes mobile nav positioning */
+            .navbar .nav-links {
+                display: none;
+                position: absolute;
+                top: 70px;
+                right: 20px;
+                background-color: white;
+                box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+                border-radius: 8px;
+                padding: 10px;
+                z-index: 1000;
+            }
+
+            .navbar .nav-links.active {
+                display: block;
+            }
+            
+            .navbar .menu-toggle {
+                display: flex;
+            }
+            
+            .admin-tabs {
+                flex-wrap: wrap;
+            }
+            
+            .admin-tab {
+                padding: 10px 15px;
+                font-size: 0.8rem;
+            }
+            
+            .charts-section {
+                grid-template-columns: 1fr;
+            }
+        }
+        /* --- END OF RESPONSIVE IMPROVEMENTS --- */
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <nav class="navbar">
+                <a href="/" class="brand">FollowJet<span>Mart</span> <span style="font-size: 0.7rem; color: var(--text-sub);">ADMIN</span></a>
+                
+                <button class="menu-toggle" id="menu-toggle">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+
+                <div class="nav-links">
+                    <a href="/" class="header-signin-btn" style="background: var(--text-sub);">← Back to Site</a>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <div id="admin-panel" class="admin-container" style="display: none;">
+        <!-- Admin Tabs -->
+        <div class="admin-tabs">
+            <button class="admin-tab active" data-tab="dashboard">Dashboard</button>
+            <button class="admin-tab" data-tab="orders">Orders</button>
+            <button class="admin-tab" data-tab="funds">Funds</button>
+            <button class="admin-tab" data-tab="users">Users</button>
+            <button class="admin-tab" data-tab="reports">Reports</button>
+        </div>
+        
+        <!-- Dashboard Tab -->
+        <div id="dashboard-tab" class="tab-content active">
+            <!-- Stats Overview -->
+            <div class="dashboard-overview">
+                <div class="admin-card">
+                    <h3>Total Orders</h3>
+                    <div class="value" id="stat-total-orders">0</div>
+                </div>
+                <div class="admin-card">
+                    <h3>Pending Payments</h3>
+                    <div class="value" id="stat-pending">0</div>
+                </div>
+                <div class="admin-card">
+                    <h3>Processing</h3>
+                    <div class="value" id="stat-processing">0</div>
+                </div>
+                <div class="admin-card">
+                    <h3>Total Revenue</h3>
+                    <div class="value" id="stat-revenue">$0.00</div>
+                </div>
+                <div class="admin-card">
+                    <h3>Total Users</h3>
+                    <div class="value" id="stat-users">0</div>
+                </div>
+                <div class="admin-card">
+                    <h3>Active Today</h3>
+                    <div class="value" id="stat-active-today">0</div>
+                </div>
+            </div>
+            
+            <!-- Charts Section -->
+            <div class="charts-section">
+                <div class="chart-container">
+                    <div class="chart-title">Orders by Status</div>
+                    <canvas id="statusChart" width="400" height="200"></canvas>
+                </div>
+                <div class="chart-container">
+                    <div class="chart-title">Revenue Trend</div>
+                    <canvas id="revenueChart" width="400" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Orders Tab -->
+        <div id="orders-tab" class="tab-content">
+            <div class="section-header">
+                <h2>Orders Management</h2>
+                <div>
+                    <input type="text" id="search-orders" class="search-box" placeholder="Search by Order ID, User, or Link...">
+                    <button class="action-btn btn-export" onclick="exportOrders()">Export Orders</button>
+                </div>
+            </div>
+
+            <div class="filter-tabs">
+                <button class="active" onclick="filterOrders('all')">All Orders</button>
+                <button onclick="filterOrders('pending_payment')">Pending</button>
+                <button onclick="filterOrders('processing')">Processing</button>
+                <button onclick="filterOrders('completed')">Completed</button>
+                <button onclick="filterOrders('rejected')">Rejected</button>
+            </div>
+
+            <div id="orders-list">
+                <div class="loading">
+                    <div class="loading-spinner"></div>
+                    <div>Loading orders...</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Funds Tab -->
+        <div id="funds-tab" class="tab-content">
+            <!-- Pending Fund Additions -->
+            <div class="funds-section">
+                <div class="section-header">
+                    <h2>Pending Fund Additions <span class="stats-badge badge-pending" id="pending-funds-count">0</span></h2>
+                    <button class="action-btn btn-export" onclick="exportFunds()">Export Fund Requests</button>
+                </div>
+                <div id="pending-funds-list">
+                    <div class="loading">
+                        <div class="loading-spinner"></div>
+                        <div>Loading fund requests...</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Approved Funds -->
+            <div class="section-header">
+                <h2>Recent Approved Funds</h2>
+            </div>
+            <div id="approved-funds-list">
+                <div class="empty-state">Loading approved funds...</div>
+            </div>
+        </div>
+        
+        <!-- Users Tab -->
+        <div id="users-tab" class="tab-content">
+            <div class="section-header">
+                <h2>User Management</h2>
+                <input type="text" id="search-users" class="search-box" placeholder="Search users...">
+            </div>
+            
+            <div class="user-section">
+                <div id="users-list">
+                    <div class="loading">
+                        <div class="loading-spinner"></div>
+                        <div>Loading users...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Reports Tab -->
+        <div id="reports-tab" class="tab-content">
+            <div class="section-header">
+                <h2>Reports & Analytics</h2>
+            </div>
+            
+            <div class="charts-section">
+                <div class="chart-container">
+                    <div class="chart-title">Daily Revenue</div>
+                    <canvas id="dailyRevenueChart" width="400" height="200"></canvas>
+                </div>
+                <div class="chart-container">
+                    <div class="chart-title">Service Popularity</div>
+                    <canvas id="serviceChart" width="400" height="200"></canvas>
+                </div>
+            </div>
+            
+            <div class="export-section">
+                <button class="action-btn btn-export" onclick="exportAllData()">Export Full Report</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="login-prompt" class="page-wrapper" style="text-align: center; margin-top: 100px;">
+        <h2>🔐 Admin Access Required</h2>
+        <p style="color: var(--text-sub); margin-bottom: 20px;">Please sign in with an authorized admin account.</p>
+        <button id="admin-signin-btn" class="tab-btn active">Sign In with Google</button>
+        <p style="font-size: 0.8rem; color: var(--text-sub); margin-top: 15px;">Only authorized administrators can access this panel.</p>
+    </div>
+    
+    <!-- Notification Element -->
+    <div id="notification" class="notification"></div>
+
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="firebase.js"></script>
+    <script>
+        // Global variables
+        let allOrders = [];
+        let allFunds = [];
+        let allUsers = [];
+        let currentFilter = 'all';
+        let currentTab = 'dashboard';
+
+        // Tab switching functionality
+        document.querySelectorAll('.admin-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                // Remove active class from all tabs
+                document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+                // Add active class to clicked tab
+                tab.classList.add('active');
+                
+                // Hide all tab contents
+                document.querySelectorAll('.tab-content').forEach(content => {
+                    content.classList.remove('active');
+                });
+                
+                // Show the selected tab content
+                const tabId = tab.getAttribute('data-tab');
+                document.getElementById(`${tabId}-tab`).classList.add('active');
+                currentTab = tabId;
+                
+                // Load data for the selected tab
+                if (tabId === 'dashboard') {
+                    loadDashboard();
+                } else if (tabId === 'orders') {
+                    loadOrders();
+                } else if (tabId === 'funds') {
+                    loadPendingFunds();
+                    loadApprovedFunds();
+                } else if (tabId === 'users') {
+                    loadUsers();
+                } else if (tabId === 'reports') {
+                    loadReports();
+                }
+            });
+        });
+
+        // Notification function
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = `notification ${type} show`;
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        function checkAdminAccess(user) {
+            return user && window.isAdmin(user.uid);
+        }
+
+        async function loadDashboard() {
+            const user = FJM.getCurrentUser();
+            if (!user || !checkAdminAccess(user)) {
+                document.getElementById('admin-panel').style.display = 'none';
+                document.getElementById('login-prompt').style.display = 'block';
+                return;
+            }
+
+            document.getElementById('admin-panel').style.display = 'block';
+            document.getElementById('login-prompt').style.display = 'none';
+
+            await Promise.all([loadStats(), loadUsers()]);
+            renderCharts();
+        }
+
+        async function loadStats() {
+            // Calculate revenue from all time (not just today)
+            const ordersSnapshot = await firebase.database().ref('orders').once('value');
+            const orders = ordersSnapshot.val() || {};
+            const ordersList = Object.values(orders);
+
+            // Instead of accessing users path, count unique user IDs from orders
+            const uniqueUserIds = new Set();
+            ordersList.forEach(order => {
+                if (order.userId) {
+                    uniqueUserIds.add(order.userId);
+                }
+            });
+            const uniqueUsersCount = uniqueUserIds.size;
+
+            // Calculate active users today
+            const today = new Date().toDateString();
+            
+            const stats = {
+                total: ordersList.length,
+                pending: ordersList.filter(o => o.status === 'pending_payment').length,
+                processing: ordersList.filter(o => o.status === 'processing').length,
+                completed: ordersList.filter(o => o.status === 'completed').length,
+                users: uniqueUsersCount, // Count of unique users from orders
+                activeToday: 0, // Placeholder - would need actual active user tracking
+                revenue: ordersList.filter(o => 
+                    (o.status === 'completed' || o.status === 'processing')
+                )
+                .reduce((sum, o) => sum + parseFloat(o.price || 0), 0)
+            };
+
+            document.getElementById('stat-total-orders').innerText = stats.total;
+            document.getElementById('stat-pending').innerText = stats.pending;
+            document.getElementById('stat-processing').innerText = stats.processing;
+            document.getElementById('stat-revenue').innerText = `$${(stats.revenue/100).toFixed(2)}`;
+            document.getElementById('stat-users').innerText = stats.users;
+            document.getElementById('stat-active-today').innerText = stats.activeToday;
+        }
+
+        async function loadOrders() {
+            try {
+                const ordersSnapshot = await firebase.database().ref('orders').orderByChild('createdAt').once('value');
+                const ordersData = ordersSnapshot.val() || {};
+                
+                allOrders = Object.keys(ordersData).map(key => ({ id: key, ...ordersData[key] }))
+                    .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                
+                renderOrders();
+            } catch (error) {
+                console.error('Error loading orders:', error);
+                document.getElementById('orders-list').innerHTML = '<div class="empty-state">Error loading orders</div>';
+            }
+        }
+
+        async function loadPendingFunds() {
+            try {
+                const fundsSnapshot = await firebase.database().ref('pending-funds').orderByChild('createdAt').once('value');
+                const funds = fundsSnapshot.val() || {};
+                const fundsList = Object.keys(funds).map(key => ({ id: key, ...funds[key] })).reverse();
+
+                allFunds = fundsList;
+                document.getElementById('pending-funds-count').innerText = fundsList.length;
+
+                if (fundsList.length === 0) {
+                    document.getElementById('pending-funds-list').innerHTML = '<div class="empty-state">No pending fund additions</div>';
+                    return;
+                }
+
+                const html = fundsList.map(fund => {
+                    let verificationHtml = '<div style="font-size: 0.8rem; margin-top: 8px; color: var(--danger);">Payment Reference Not Provided</div>';
+                    let verificationValue = '';
+
+                    // Updated to handle both UTR and WhatsApp payment references
+                    if (fund.verificationDetails) {
+                        const verificationType = fund.verificationDetails.type || 'unknown';
+                        verificationValue = fund.verificationDetails.value || '';
+                        
+                        if (verificationType === 'utr') {
+                            verificationHtml = `
+                                <div style="font-size: 0.9rem; margin-top: 8px;">
+                                    <strong>UTR:</strong> 
+                                    <span style="font-family: monospace; background: #eee; padding: 2px 5px; border-radius: 4px;">${verificationValue}</span>
+                                </div>`;
+                        } else if (verificationType === 'whatsapp') {
+                            verificationHtml = `
+                                <div style="font-size: 0.9rem; margin-top: 8px;">
+                                    <strong>WhatsApp Payment ID:</strong> 
+                                    <span style="font-family: monospace; background: #eee; padding: 2px 5px; border-radius: 4px;">${verificationValue}</span>
+                                </div>`;
+                        } else {
+                            verificationHtml = `
+                                <div style="font-size: 0.9rem; margin-top: 8px;">
+                                    <strong>Payment Reference:</strong> 
+                                    <span style="font-family: monospace; background: #eee; padding: 2px 5px; border-radius: 4px;">${verificationValue}</span>
+                                </div>`;
+                        }
+                    }
+                    
+                    const approveOnClick = `approveFund('${fund.id}', '${fund.uid}', ${fund.amount}, '${verificationValue}', '${fund.verificationDetails ? fund.verificationDetails.type : 'unknown'}')`;
+
+                    return `
+                    <div class="pending-fund">
+                        <div class="fund-info">
+                            <div class="fund-user">${fund.userName || 'User'} (${fund.userEmail || 'N/A'})</div>
+                            <div class="fund-amount">$${(fund.amount/100).toFixed(2)}</div>
+                            <div style="font-size: 0.8rem; color: var(--text-sub); margin-top: 5px;">
+                                Email: ${fund.phoneNumber || 'Not provided'} • ${new Date(fund.createdAt).toLocaleString()}
+                            </div>
+                            ${verificationHtml}
+                        </div>
+                        <div class="fund-actions">
+                            <button class="action-btn btn-approve" onclick="${approveOnClick}">✓ Approve</button>
+                            <button class="action-btn btn-reject" onclick="rejectFund('${fund.id}', '${fund.uid}', ${fund.amount})">✕ Reject</button>
+                        </div>
+                    </div>
+                `}).join('');
+
+                document.getElementById('pending-funds-list').innerHTML = html;
+            } catch (error) {
+                console.error('Error loading pending funds:', error);
+                document.getElementById('pending-funds-list').innerHTML = '<div class="empty-state">Error loading pending funds</div>';
+            }
+        }
+        
+        async function loadApprovedFunds() {
+            try {
+                const fundsSnapshot = await firebase.database().ref('approvedUTRs').orderByChild('approvedAt').once('value');
+                const funds = fundsSnapshot.val() || {};
+                const fundsList = Object.keys(funds).map(key => ({ id: key, ...funds[key] })).slice(0, 10); // Get last 10
+
+                if (fundsList.length === 0) {
+                    document.getElementById('approved-funds-list').innerHTML = '<div class="empty-state">No approved funds yet</div>';
+                    return;
+                }
+
+                const html = fundsList.map(fund => {
+                    return `
+                    <div class="pending-fund" style="border-left-color: var(--success);">
+                        <div class="fund-info">
+                            <div class="fund-user">UTR: ${fund.id}</div>
+                            <div class="fund-amount">$${(fund.amount/100).toFixed(2)}</div>
+                            <div style="font-size: 0.8rem; color: var(--text-sub); margin-top: 5px;">
+                                Approved: ${new Date(fund.approvedAt).toLocaleString()}
+                            </div>
+                        </div>
+                    </div>
+                `}).join('');
+
+                document.getElementById('approved-funds-list').innerHTML = html;
+            } catch (error) {
+                console.error('Error loading approved funds:', error);
+                document.getElementById('approved-funds-list').innerHTML = '<div class="empty-state">Error loading approved funds</div>';
+            }
+        }
+
+        async function loadUsers() {
+            try {
+                // Get users from orders since we don't have a separate users table
+                const ordersSnapshot = await firebase.database().ref('orders').once('value');
+                const orders = ordersSnapshot.val() || {};
+                
+                // Create a map of unique users from orders
+                const userMap = {};
+                Object.keys(orders).forEach(orderId => {
+                    const order = orders[orderId];
+                    const userId = order.userId;
+                    if (userId) {
+                        if (!userMap[userId]) {
+                            userMap[userId] = {
+                                id: userId,
+                                displayName: order.userName || 'Unknown User',
+                                email: order.userEmail || 'N/A',
+                                lastOrder: order.createdAt,
+                                totalOrders: 0,
+                                totalSpent: 0
+                            };
+                        }
+                        userMap[userId].totalOrders += 1;
+                        userMap[userId].totalSpent += (order.price || 0);
+                    }
+                });
+                
+                allUsers = Object.values(userMap);
+                
+                // Also get balances for these users
+                for (const user of allUsers) {
+                    try {
+                        const balanceSnapshot = await firebase.database().ref(`balances/${user.id}`).once('value');
+                        const balanceData = balanceSnapshot.val() || { amount: 0 };
+                        user.balance = balanceData.amount;
+                    } catch (balanceError) {
+                        user.balance = 0; // Default if no balance found
+                    }
+                }
+
+                if (allUsers.length === 0) {
+                    document.getElementById('users-list').innerHTML = '<div class="empty-state">No users found</div>';
+                    return;
+                }
+
+                const html = allUsers.map(user => {
+                    const initials = user.displayName ? user.displayName.charAt(0).toUpperCase() : '?';
+                    return `
+                    <div class="user-card">
+                        <div class="user-info">
+                            <div class="user-avatar">${initials}</div>
+                            <div>
+                                <div style="font-weight: 600;">${user.displayName || 'N/A'}</div>
+                                <div style="font-size: 0.9rem; color: var(--text-sub);">${user.email || 'N/A'}</div>
+                                <div style="font-size: 0.8rem; color: var(--text-sub);">ID: ${user.id}</div>
+                            </div>
+                        </div>
+                        <div style="text-align: right;">
+                            <div>Balance: $${((user.balance || 0)/100).toFixed(2)}</div>
+                            <div style="font-size: 0.8rem; color: var(--text-sub);">Orders: ${user.totalOrders || 0}</div>
+                        </div>
+                    </div>
+                `}).join('');
+
+                document.getElementById('users-list').innerHTML = html;
+            } catch (error) {
+                console.error('Error loading users:', error);
+                document.getElementById('users-list').innerHTML = '<div class="empty-state">Error loading users</div>';
+            }
+        }
+
+        function renderOrders() {
+            if (!allOrders || allOrders.length === 0) {
+                document.getElementById('orders-list').innerHTML = '<div class="empty-state">No orders found</div>';
+                return;
+            }
+
+            const filtered = currentFilter === 'all' 
+                ? allOrders 
+                : allOrders.filter(o => o.status === currentFilter);
+
+            const searchTerm = document.getElementById('search-orders').value.toLowerCase();
+            const searchFiltered = searchTerm 
+                ? filtered.filter(o => 
+                    (o.orderId || o.id).toLowerCase().includes(searchTerm) || 
+                    (o.igLink || '').toLowerCase().includes(searchTerm) ||
+                    (o.userName || '').toLowerCase().includes(searchTerm)
+                  )
+                : filtered;
+
+            if (searchFiltered.length === 0) {
+                document.getElementById('orders-list').innerHTML = '<div class="empty-state">No orders found</div>';
+                return;
+            }
+
+            const html = searchFiltered.map(order => {
+                const status = order.status || 'unknown';
+                const statusText = status.replace(/_/g, ' ');
+
+                return `
+                <div class="order-card">
+                    <div class="order-header">
+                        <div>
+                            <div class="order-id">#${(order.orderId || order.id).substring(0, 12)}</div>
+                            <div class="order-time">${new Date(order.createdAt || Date.now()).toLocaleString()}</div>
+                        </div>
+                        <span class="status-badge status-${status}">${statusText}</span>
+                    </div>
+                    <div class="order-details">
+                         <div class="detail-item">
+                            <label>User</label>
+                            <value>${order.userName || 'N/A'}</value>
+                        </div>
+                        <div class="detail-item">
+                            <label>Service</label>
+                            <value>${order.quantity || order.qty} ${order.service}</value>
+                        </div>
+                        <div class="detail-item">
+                            <label>Amount</label>
+                            <value>$${(order.price/100).toFixed(2)}</value>
+                        </div>
+                        <div class="detail-item">
+                            <label>Link</label>
+                            <value><a href="${order.igLink || '#'}" target="_blank" style="color: var(--primary);">${order.igLink || 'N/A'}</a></value>
+                        </div>
+                    </div>
+                    <div class="order-actions">
+                        ${status === 'pending_payment' ? `
+                            <button class="action-btn btn-processing" onclick="updateOrderStatus('${order.id}', '${order.userId}', 'processing')">Set Processing</button>
+                            <button class="action-btn btn-reject" onclick="updateOrderStatus('${order.id}', '${order.userId}', 'rejected')">Reject</button>
+                        ` : ''}
+                        ${status === 'processing' ? `
+                            <button class="action-btn btn-complete" onclick="updateOrderStatus('${order.id}', '${order.userId}', 'completed')">Set Completed</button>
+                        ` : ''}
+                        ${status === 'completed' ? `
+                            <span style="color: var(--success); font-weight: 600;">✓ Fulfilled</span>
+                        ` : ''}
+                    </div>
+                </div>
+            `}).join('');
+
+            document.getElementById('orders-list').innerHTML = html;
+        }
+
+        async function updateOrderStatus(orderId, uid, newStatus) {
+            if (!confirm(`Change order status to "${newStatus}"?`)) return;
+
+            try {
+                const updates = {};
+                const timestamp = firebase.database.ServerValue.TIMESTAMP;
+
+                updates[`orders/${orderId}/status`] = newStatus;
+                updates[`orders/${orderId}/updatedAt`] = timestamp;
+                
+                if (uid) {
+                    updates[`user-orders/${uid}/${orderId}/status`] = newStatus;
+
+                    let message = '';
+                    if (newStatus === 'processing') {
+                        message = `✅ Order #${orderId.substring(0, 8)} is now being processed.`;
+                    } else if (newStatus === 'completed') {
+                        message = `🎉 Order #${orderId.substring(0, 8)} has been completed!`;
+                    } else if (newStatus === 'rejected') {
+                        message = `❌ Order #${orderId.substring(0, 8)} was rejected. Contact support.`;
+                    }
+                    
+                    if (message) {
+                        const newNotificationKey = firebase.database().ref(`notifications/${uid}`).push().key;
+                        updates[`notifications/${uid}/${newNotificationKey}`] = {
+                            message: message,
+                            timestamp: timestamp,
+                            read: false
+                        };
+                    }
+                }
+                
+                await firebase.database().ref().update(updates);
+                
+                showNotification('Order status updated successfully!');
+                await Promise.all([loadOrders(), loadStats()]);
+            } catch (error) {
+                console.error('Error updating order status:', error);
+                showNotification('Error updating order status: ' + error.message, 'error');
+            }
+        }
+        
+        // --- START: NEW SECURE approveFund FUNCTION ---
+        async function approveFund(fundId, uid, amount, verificationValue, verificationType) {
+            if (!verificationValue) {
+                showNotification('Error: This request has no payment reference.', 'error');
+                return;
+            }
+            if (!confirm(`Approve $${(amount/100).toFixed(2)} for ${verificationType.toUpperCase()}: ${verificationValue}?`)) return;
+
+            try {
+                // Step 1: Check for duplicate verification value (UTR, WhatsApp ID, etc.)
+                const verificationRef = firebase.database().ref(`approvedUTRs/${verificationValue}`);
+                const verificationSnapshot = await verificationRef.once('value');
+                if (verificationSnapshot.exists()) {
+                    showNotification(`🚫 DUPLICATE: This ${verificationType.toUpperCase()} (${verificationValue}) has already been used.`, 'error');
+                    await rejectFund(fundId, uid, amount, `Duplicate ${verificationType.toUpperCase()} submitted`);
+                    return;
+                }
+
+                // Step 2: Atomic balance update using a Transaction (THE FIX)
+                const balanceRef = firebase.database().ref(`balances/${uid}`);
+                const transactionResult = await balanceRef.transaction(currentData => {
+                    if (currentData === null) {
+                        return { amount: amount, totalSpent: 0 };
+                    }
+                    const newAmount = (currentData.amount || 0) + amount;
+                    return { ...currentData, amount: newAmount };
+                });
+
+                if (!transactionResult.committed) {
+                    throw new Error("Balance update failed due to a conflict. Please try again.");
+                }
+                
+                const newBalance = transactionResult.snapshot.val().amount;
+
+                // Step 3: Perform all other updates now that balance is secure
+                const updates = {};
+                const timestamp = firebase.database.ServerValue.TIMESTAMP;
+                
+                const newTransactionRef = firebase.database().ref(`transactions/${uid}`).push();
+                const newNotificationRef = firebase.database().ref(`notifications/${uid}`).push();
+
+                // Store the approved verification reference
+                updates[`approvedUTRs/${verificationValue}`] = { 
+                    uid: uid, 
+                    amount: amount, 
+                    type: verificationType, 
+                    approvedAt: timestamp 
+                };
+                
+                updates[`transactions/${uid}/${newTransactionRef.key}`] = { 
+                    type: 'credit', 
+                    amount: amount, 
+                    description: `Fund addition (${verificationType.toUpperCase()}: ${verificationValue})`, 
+                    timestamp: timestamp 
+                };
+                updates[`notifications/${uid}/${newNotificationRef.key}`] = { 
+                    message: `🎉 $${(amount/100).toFixed(2)} has been added to your wallet!`,
+                    timestamp: timestamp, 
+                    read: false 
+                };
+                
+                updates[`pending-funds/${fundId}`] = null;
+                
+                await firebase.database().ref().update(updates);
+
+                showNotification(`Fund approved! User's new balance: $${(newBalance/100).toFixed(2)}`);
+                await loadDashboard();
+            } catch (error) {
+                console.error('Error approving fund:', error);
+                showNotification('Error: ' + error.message, 'error');
+            }
+        }
+        // --- END: NEW SECURE approveFund FUNCTION ---
+
+        async function rejectFund(fundId, uid, amount, prefilledReason = "") {
+            const reason = prompt(`Reason for rejecting $${(amount/100).toFixed(2)} request:`, prefilledReason || "Invalid payment reference or payment not received");
+            if (!reason) return;
+
+            try {
+                const updates = {};
+                const timestamp = firebase.database.ServerValue.TIMESTAMP;
+                
+                const newTransactionRef = firebase.database().ref(`transactions/${uid}`).push();
+                const newNotificationRef = firebase.database().ref(`notifications/${uid}`).push();
+
+                updates[`pending-funds/${fundId}`] = null;
+
+                updates[`transactions/${uid}/${newTransactionRef.key}`] = { 
+                    type: 'rejected', 
+                    amount: amount, 
+                    description: `Fund request rejected. Reason: ${reason}`, 
+                    timestamp: timestamp 
+                };
+                updates[`notifications/${uid}/${newNotificationRef.key}`] = { 
+                    message: `❌ Your $${(amount/100).toFixed(2)} fund request was rejected. Reason: ${reason}`,
+                    timestamp: timestamp, 
+                    read: false 
+                };
+                
+                await firebase.database().ref().update(updates);
+                
+                showNotification('Fund addition rejected.');
+                await loadDashboard();
+            } catch (error) {
+                console.error('Error rejecting fund:', error);
+                showNotification('Error: ' + error.message, 'error');
+            }
+        }
+
+        function filterOrders(status) {
+            currentFilter = status;
+            document.querySelectorAll('.filter-tabs button').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            renderOrders();
+        }
+
+        // Export functions
+        function exportOrders() {
+            if (!allOrders || allOrders.length === 0) {
+                showNotification('No orders to export', 'error');
+                return;
+            }
+            
+            let csvContent = "Order ID,User Name,User Email,Service,Quantity,Amount,Status,Instagram Link,Created At\n";
+            allOrders.forEach(order => {
+                csvContent += `"${order.orderId || order.id}","${order.userName || ''}","${order.userEmail || ''}","${order.service || ''}","${order.quantity || order.qty || ''}","$${(order.price/100).toFixed(2)}","${order.status || ''}","${order.igLink || ''}","${new Date(order.createdAt || 0).toLocaleString()}"\n`;
+            });
+            
+            downloadCSV(csvContent, 'orders_export.csv');
+            showNotification('Orders exported successfully!');
+        }
+
+        function exportFunds() {
+            if (!allFunds || allFunds.length === 0) {
+                showNotification('No funds to export', 'error');
+                return;
+            }
+            
+            let csvContent = "Fund ID,User Name,User Email,Amount,UTR,Status,Created At\n";
+            allFunds.forEach(fund => {
+                const utr = fund.verificationDetails ? fund.verificationDetails.value : '';
+                csvContent += `"${fund.id}","${fund.userName || ''}","${fund.userEmail || ''}","$${(fund.amount/100).toFixed(2)}","${utr}","Pending","${new Date(fund.createdAt || 0).toLocaleString()}"\n`;
+            });
+            
+            downloadCSV(csvContent, 'funds_export.csv');
+            showNotification('Funds exported successfully!');
+        }
+
+        function exportAllData() {
+            const data = {
+                orders: allOrders,
+                funds: allFunds,
+                users: allUsers,
+                stats: {
+                    totalOrders: document.getElementById('stat-total-orders').innerText,
+                    pending: document.getElementById('stat-pending').innerText,
+                    processing: document.getElementById('stat-processing').innerText,
+                    revenue: document.getElementById('stat-revenue').innerText,
+                    users: document.getElementById('stat-users').innerText,
+                    activeToday: document.getElementById('stat-active-today').innerText
+                },
+                exportedAt: new Date().toISOString()
+            };
+            
+            const dataStr = JSON.stringify(data, null, 2);
+            const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+            
+            const exportFileDefaultName = 'admin_report.json';
+            
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+            
+            showNotification('Full report exported successfully!');
+        }
+
+        function downloadCSV(csv, filename) {
+            const csvData = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+            const link = document.createElement('a');
+            link.setAttribute('href', csvData);
+            link.setAttribute('download', filename);
+            link.click();
+        }
+
+        // Chart rendering functions
+        function renderCharts() {
+            // Status chart
+            if (window.statusChart && typeof window.statusChart.destroy === 'function') {
+                window.statusChart.destroy();
+            }
+            
+            const ctx1 = document.getElementById('statusChart').getContext('2d');
+            const ordersByStatus = allOrders.reduce((acc, order) => {
+                const status = order.status || 'unknown';
+                acc[status] = (acc[status] || 0) + 1;
+                return acc;
+            }, {});
+            
+            window.statusChart = new Chart(ctx1, {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(ordersByStatus),
+                    datasets: [{
+                        data: Object.values(ordersByStatus),
+                        backgroundColor: [
+                            '#10B981', // completed - green
+                            '#F59E0B', // processing - yellow
+                            '#EF4444', // pending - red
+                            '#6B7280'  // unknown - gray
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+            
+            // Revenue chart - simplified version
+            if (window.revenueChart && typeof window.revenueChart.destroy === 'function') {
+                window.revenueChart.destroy();
+            }
+            
+            const ctx2 = document.getElementById('revenueChart').getContext('2d');
+            // Simplified revenue chart - showing basic trend
+            const revenueData = allOrders
+                .filter(order => order.status === 'completed')
+                .map(order => order.price/100)
+                .slice(-10); // Last 10 orders
+            
+            window.revenueChart = new Chart(ctx2, {
+                type: 'line',
+                data: {
+                    labels: Array.from({length: revenueData.length}, (_, i) => `Order ${i+1}`),
+                    datasets: [{
+                        label: 'Revenue ($)',
+                        data: revenueData,
+                        borderColor: '#8B5CF6',
+                        backgroundColor: 'rgba(139, 92, 246, 0.1)',
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+        
+        function loadReports() {
+            // Load and render reports
+            loadOrders();
+            loadPendingFunds();
+            loadUsers();
+        }
+
+        // Setup admin listeners
+        function setupAdminListeners(user) {
+            // This check ensures we don't attach the listeners multiple times
+            if (window.adminListenersAttached) return;
+            window.adminListenersAttached = true;
+
+            console.log("Setting up admin listeners for new orders and fund requests...");
+
+            // --- 1. Sound and Alert for NEW ORDERS ---
+            const orderSound = new Audio('https://freesound.org/data/previews/1/1722_412-lq.mp3');
+            orderSound.volume = 0.5;
+
+            const ordersRef = firebase.database().ref('orders');
+            let isInitialOrdersLoad = true;
+
+            ordersRef.on('child_added', (snapshot) => {
+                if (isInitialOrdersLoad) return; // Skip alerts for existing orders on page load
+                
+                const orderData = snapshot.val();
+                console.log("🔔 New Order Received!", orderData);
+                
+                orderSound.play();
+                alert(`🎉 NEW ORDER! 🎉\n\n${orderData.userName} ordered ${orderData.quantity} ${orderData.service} for $${(orderData.price/100).toFixed(2)}.`);
+                
+                // Reload the dashboard to show the new order in the list
+                if (currentTab === 'dashboard' || currentTab === 'orders') {
+                    loadDashboard();
+                }
+            });
+
+            ordersRef.once('value', () => {
+                isInitialOrdersLoad = false;
+                console.log("Order listener is now active.");
+            });
+
+
+            // --- 2. Sound and Alert for NEW FUND REQUESTS (THE NEW PART) ---
+            const fundSound = new Audio('https://freesound.org/data/previews/411/411449_6142149-lq.mp3'); // A different sound
+            fundSound.volume = 0.6;
+
+            const fundsRef = firebase.database().ref('pending-funds');
+            let isInitialFundsLoad = true;
+
+            fundsRef.on('child_added', (snapshot) => {
+                if (isInitialFundsLoad) return; // Skip alerts for existing requests on page load
+
+                const fundData = snapshot.val();
+                console.log("💰 New Fund Request!", fundData);
+
+                fundSound.play();
+                let paymentRef = 'N/A';
+                let refType = 'Payment Reference';
+                
+                if (fundData.verificationDetails) {
+                    paymentRef = fundData.verificationDetails.value || 'N/A';
+                    const verificationType = fundData.verificationDetails.type || 'unknown';
+                    if (verificationType === 'whatsapp') {
+                        refType = 'WhatsApp Payment ID';
+                    } else if (verificationType === 'utr') {
+                        refType = 'UTR';
+                    } else {
+                        refType = verificationType + ' Reference';
+                    }
+                }
+                
+                alert(`💰 NEW FUND REQUEST! 💰
+
+User: ${fundData.userName}
+Amount: $${(fundData.amount/100).toFixed(2)}
+${refType}: ${paymentRef}`);
+
+                // Reload the dashboard to show the new request at the top of the list
+                if (currentTab === 'dashboard' || currentTab === 'funds') {
+                    loadDashboard();
+                }
+            });
+            
+            fundsRef.once('value', () => {
+                isInitialFundsLoad = false;
+                console.log("Fund request listener is now active.");
+            });
+        }
+
+        // Hook into the existing auth state logic to start the listeners
+        FJM.onAuthStateChanged((user) => {
+            if (user && window.isAdmin(user.uid)) {
+                setupAdminListeners(user);
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('admin-signin-btn').addEventListener('click', () => FJM.signInWithGoogle());
+
+            if (typeof FJM !== 'undefined' && FJM.onAuthStateChanged) {
+                FJM.onAuthStateChanged(loadDashboard);
+            } else {
+                document.addEventListener('firebaseReady', () => FJM.onAuthStateChanged(loadDashboard));
+            }
+
+            document.getElementById('search-orders').addEventListener('input', renderOrders);
+            document.getElementById('search-users').addEventListener('input', () => {
+                // Simple user search implementation
+                const searchTerm = document.getElementById('search-users').value.toLowerCase();
+                if (allUsers && allUsers.length > 0) {
+                    const filteredUsers = allUsers.filter(user => 
+                        (user.displayName || '').toLowerCase().includes(searchTerm) ||
+                        (user.email || '').toLowerCase().includes(searchTerm)
+                    );
+                    
+                    if (filteredUsers.length === 0) {
+                        document.getElementById('users-list').innerHTML = '<div class="empty-state">No users found</div>';
+                        return;
+                    }
+
+                    const html = filteredUsers.map(user => {
+                        const initials = user.displayName ? user.displayName.charAt(0).toUpperCase() : '?';
+                        return `
+                        <div class="user-card">
+                            <div class="user-info">
+                                <div class="user-avatar">${initials}</div>
+                                <div>
+                                    <div style="font-weight: 600;">${user.displayName || 'N/A'}</div>
+                                    <div style="font-size: 0.9rem; color: var(--text-sub);">${user.email || 'N/A'}</div>
+                                    <div style="font-size: 0.8rem; color: var(--text-sub);">ID: ${user.id}</div>
+                                </div>
+                            </div>
+                            <div style="text-align: right;">
+                                <div>Balance: $${((user.balance || 0)/100).toFixed(2)}</div>
+                                <div style="font-size: 0.8rem; color: var(--text-sub);">Joined: ${new Date(user.createdAt || 0).toLocaleDateString()}</div>
+                            </div>
+                        </div>
+                    `}).join('');
+
+                    document.getElementById('users-list').innerHTML = html;
+                }
+            });
+
+            const menuToggle = document.getElementById('menu-toggle');
+            const navLinks = document.querySelector('.navbar .nav-links');
+            if(menuToggle && navLinks) {
+                menuToggle.addEventListener('click', function() {
+                    navLinks.classList.toggle('active');
+                });
+            }
+        });
+    </script>
+</body>
+</html>
